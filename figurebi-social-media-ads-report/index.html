@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>ფიგურები — Meta რეკლამის ანგარიში</title>
+<link rel="icon" href="/assets/cerebro-mark.svg" type="image/svg+xml">
+<style>
+:root{--bg:#0b0b10;--panel:#14141c;--panel2:#1b1b25;--line:#2a2a37;--fg:#ececf3;--muted:#9a9aae;--brand:#6A3DFF;--brand2:#A68BFF;--ok:#36c275;--other:#4a4a5c;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans Georgian",Roboto,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 18px 60px;display:flex;flex-direction:column;gap:34px}
+h1{font-size:28px;font-weight:600;margin:0}
+h2{font-size:24px;font-weight:600;margin:0}
+h3{font-size:16px;font-weight:600;margin:0 0 8px}
+.sub,.note,.tag{color:var(--muted);font-size:13px}
+.sub{margin:6px 0 0}.note{margin:0 0 10px}
+.brandline{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin-bottom:14px}
+.brandline img{height:22px}
+.num{font-variant-numeric:tabular-nums}
+.sms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px}
+.smsbox{background:var(--panel);border:2px solid var(--brand);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px}
+.smsbox .p{font-weight:600}
+.smsbox .big{font-size:44px;line-height:1.05;font-weight:600}
+.smsbox .u{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
+.row b{color:var(--fg);font-weight:600}
+.take{margin:16px 0 0;max-width:75ch;line-height:1.7}
+.proj{display:flex;flex-direction:column;gap:18px;padding-top:26px;border-top:1px solid var(--line)}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.card.hero{border-color:var(--brand)}
+.card .l{font-size:13px;color:var(--muted)}
+.card .v{font-size:24px;font-weight:600;line-height:1.2}
+.card .f{font-size:12px;color:var(--muted)}
+.rt{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.rtc{border:1px dashed var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:2px}
+.rtc.msg{border:1px solid var(--brand)}
+.rtc .v{font-size:22px;font-weight:600}
+.rtc .f,.rtc .l{font-size:12px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:10px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:6px;vertical-align:middle}
+.bar{margin:0 0 12px;cursor:default;position:relative}
+.bar .n{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t{display:flex;align-items:center;gap:8px}
+.bar .b{height:16px;border-radius:3px;min-width:2px}
+.bar .e{font-size:12px;color:var(--muted);white-space:nowrap}
+.tip{position:fixed;pointer-events:none;background:#20202c;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;max-width:290px;z-index:20;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.tip div{color:var(--muted)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-18px -18px 14px;padding:8px 8px 0;overflow-x:auto}
+.tab{font:inherit;padding:10px 16px;border:1px solid transparent;border-bottom:none;border-radius:10px 10px 0 0;background:none;color:var(--fg);cursor:pointer;white-space:nowrap;font-weight:600}
+.tab.on{background:var(--bg);border-color:var(--line);color:var(--brand2);margin-bottom:-1px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:600;color:var(--muted);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right;white-space:nowrap}
+.s2{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+.nm{display:flex;align-items:center;gap:10px;min-width:220px}
+.th{width:44px;height:44px;flex:none;border-radius:6px;object-fit:cover;border:1px solid var(--line);background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:10px}
+.lnk{all:unset;cursor:pointer;color:var(--brand2)}.lnk:hover{text-decoration:underline}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:.5;display:inline-block;margin-right:6px}
+.dot.on{background:var(--ok);opacity:1}
+input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--brand)}
+.chip{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:8px}
+
+.range{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
+.range label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.range input[type=date]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;color-scheme:dark}
+.range input[disabled]{opacity:.45}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.pre{font:inherit;font-size:13px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.pre.on{border-color:var(--brand);background:var(--panel);font-weight:600}
+.pre[disabled]{opacity:.4;cursor:not-allowed}
+.rnote{font-size:12px;color:var(--muted);width:100%}
+details{font-size:13px;color:var(--muted);line-height:1.6}
+summary{cursor:pointer;color:var(--fg)}
+.err{padding:30px;color:var(--muted)}
+@media (max-width:600px){.smsbox .big{font-size:36px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div class="brandline"><img src="/assets/cerebro-logo-white.svg" alt="Cerebro"><span>· კლიენტის ანგარიში</span></div>
+    <h1>ფიგურები — Meta რეკლამის ანგარიში</h1>
+    <p class="sub">პერიოდი: <b id="period">—</b> · სამი სარეკლამო ექაუნთი: Figurebi, Figurebi / Varketili, Figurebi 2 · თანხები USD-ში<br>განახლდა: <span id="updated">—</span></p>
+    <div class="range" id="range">
+      <label>დან <input type="date" id="dSince" aria-label="პერიოდის დასაწყისი"></label>
+      <label>მდე <input type="date" id="dUntil" aria-label="პერიოდის დასასრული"></label>
+      <div class="presets" id="presets"></div>
+      <span class="rnote" id="rnote"></span>
+    </div>
+    <div class="sms" id="sms"></div>
+    <p class="take" id="take"></p>
+  </header>
+  <div id="projects"><div class="err">იტვირთება…</div></div>
+  <details>
+    <summary>როგორ არის დათვლილი და გაყოფილი</summary>
+    <ul>
+      <li>Figurebi ექაუნთის ყველა კამპანია ითვლება ჯიქიად, Figurebi / Varketili ექაუნთისა — ვარკეთილად.</li>
+      <li>Figurebi 2 ექაუნთში ორივე პროექტია: კამპანია ვარკეთილს ეკუთვნის, თუ სახელში წერია Varketili, ვარკეთილი, Kakheti ან Kupradze; დანარჩენი ჯიქიას.</li>
+      <li>„დაწყებული მიმოწერა“ — Meta-ს მეტრიკა „Messaging conversations started“ (7 დღის ფანჯარა), მხოლოდ მესიჯის კამპანიებიდან.</li>
+      <li>„მოცვა (კამპანიების ჯამი)“ კამპანიების მოცვის მარტივი ჯამია — რეალური უნიკალური ადამიანების რიცხვი შეიძლება ნაკლები იყოს. სიხშირე = ჩვენებები ÷ მოცვა.</li>
+      <li>ნაჩვენებია მხოლოდ ის, რამაც პერიოდში თანხა დახარჯა. მონაცემები ავტომატურად ახლდება დღეში ერთხელ, Meta-დან.</li>
+      <li>სწრაფი ღილაკები ზუსტ მონაცემებს აჩვენებს. კალენდრით არჩეულ თარიღებზე ხარჯი, ჩვენებები, კლიკები და შედეგები დღეების ჯამია, მოცვა და სიხშირე კი არ ითვლება, რადგან ერთი ადამიანი რამდენიმე დღეს ჩაითვლებოდა.</li>
+    </ul>
+  </details>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+(function(){
+const LABELS={'actions:onsite_conversion.messaging_conversation_started_7d':'მიმოწერა','actions:post_engagement':'პოსტის ჩართულობა','actions:omni_landing_page_view':'საიტის გვერდის ნახვა','actions:like':'გვერდის მოწონება','reach':'მოცვა','profile_visit_view':'პროფილის ნახვა','actions:profile_visit_view':'პროფილის ნახვა','actions:onsite_conversion.profile_visit_view':'პროფილის ნახვა','actions:post_interaction_gross':'ინტერაქცია','actions:link_click':'ლინკზე კლიკი','actions:video_view':'ვიდეოს ნახვა','actions:lead':'ლიდი','thruplay':'ვიდეოს ნახვა (ThruPlay)'};
+const MSG='actions:onsite_conversion.messaging_conversation_started_7d';
+const ACC_J='993041865330796',ACC_V='378424101570754';
+const VNAME=/varketil|ვარკეთილ|kupradze|kakheti/i;
+const PROJ={jikia:'ჯიქია',varketili:'ვარკეთილი'};
+const TAGS={jikia:'Figurebi ექაუნთი + Figurebi 2-ის ჯიქიის კამპანიები',varketili:'Figurebi / Varketili ექაუნთი + Figurebi 2-ის ვარკეთილის კამპანიები'};
+const fm=v=>v==null?'—':'$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fm3=v=>v==null?'—':'$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:v<1?3:2,maximumFractionDigits:v<1?3:2});
+const fi=v=>v==null?'—':Math.round(v).toLocaleString('en-US');
+const f2=v=>v==null?'—':Number(v).toFixed(2);
+const pct=v=>v==null?'—':Number(v).toFixed(2)+'%';
+const lab=i=>LABELS[i]||i||'';
+const st=s=>({ACTIVE:'აქტიური',PAUSED:'გამორთული',CAMPAIGN_PAUSED:'კამპანია გამორთულია',ADSET_PAUSED:'ჯგუფი გამორთულია',WITH_ISSUES:'პრობლემით',ARCHIVED:'დაარქივებული',IN_PROCESS:'მუშავდება'}[s]||s||'');
+const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
+const dmy=s=>{if(!s)return'—';const[y,m,d]=s.split('-');return d+'.'+m+'.'+y;};
+
+const PRE=[['yesterday','გუშინ (1 დღე)'],['last_7d','7 დღე'],['last_14d','14 დღე'],['last_30d','30 დღე'],['this_month','ეს თვე'],['last_month','წინა თვე'],['maximum','მთელი ისტორია']];
+let DATA=null,cur=null;
+fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(init).catch(e=>{document.getElementById('projects').innerHTML='<div class="err">მონაცემები ვერ ჩაიტვირთა. სცადეთ მოგვიანებით.</div>';console.error(e);});
+
+function init(D){
+  if(D.version!==2){const m={campaigns:{},adsets:{},ads:{}};for(const k in m)for(const r of D[k])m[k][r.id]=r;D={version:2,updated_at:D.updated_at,presets:{last_30d:{since:D.period.since,until:D.period.until,campaigns:D.campaigns,adsets:D.adsets,ads:D.ads}},daily:null,meta:m,thumbs:D.thumbs||{}};}
+  DATA=D;
+  const u=String(D.updated_at||'');document.getElementById('updated').textContent=u.length>=16?dmy(u.slice(0,10))+', '+u.slice(11,16)+' (თბილისის დროით)':u;
+  const box=document.getElementById('presets');
+  for(const [k,l] of PRE){const b=el('button','pre',l);b.type='button';b.dataset.k=k;if(!D.presets[k]){b.disabled=true;b.title='გამოჩნდება პირველი ავტომატური განახლების შემდეგ';}b.onclick=()=>showPreset(k);box.append(b);}
+  const ds=document.getElementById('dSince'),du=document.getElementById('dUntil');
+  if(D.daily){ds.min=du.min=D.daily.since;ds.max=du.max=D.daily.until;}
+  else{ds.disabled=du.disabled=true;document.getElementById('rnote').textContent='კალენდარი და დანარჩენი ღილაკები ჩაირთვება პირველი ავტომატური განახლების შემდეგ.';}
+  const onDate=()=>{if(!ds.value||!du.value)return;let a=ds.value,b=du.value;if(a>b)[a,b]=[b,a];if(D.daily){if(a<D.daily.since)a=D.daily.since;if(b>D.daily.until)b=D.daily.until;}showCustom(a,b);};
+  ds.onchange=onDate;du.onchange=onDate;
+  showPreset(D.presets.last_30d?'last_30d':Object.keys(D.presets)[0]);
+}
+function withMeta(level,r){return Object.assign({},DATA.meta[level][r.id]||{},r);}
+function showPreset(k){
+  const p=DATA.presets[k];cur=k;
+  document.getElementById('dSince').value=p.since||'';document.getElementById('dUntil').value=p.until||'';
+  if(DATA.daily)document.getElementById('rnote').textContent='';
+  render({since:p.since,until:p.until,custom:false,campaigns:p.campaigns.map(r=>withMeta('campaigns',r)),adsets:p.adsets.map(r=>withMeta('adsets',r)),ads:p.ads.map(r=>withMeta('ads',r))});
+}
+function showCustom(a,b){
+  const d=DATA.daily;cur=null;
+  const i0=d.days.indexOf(a),i1=d.days.indexOf(b);
+  const agg=(level,rows,camp)=>{const m=new Map();for(const [id,day,sp,im,cl,lc,ii,rv] of rows){if(day<i0||day>i1)continue;const o=m.get(id)||{id,spend:0,impressions:0,clicks:0,link_clicks:0,results:0,ind:{}};o.spend+=sp;o.impressions+=im;o.clicks+=cl;o.link_clicks+=lc;o.results+=rv;if(ii>=0)o.ind[ii]=(o.ind[ii]||0)+sp;m.set(id,o);}
+    return [...m.values()].map(o=>{const ii=Object.keys(o.ind).sort((x,y)=>o.ind[y]-o.ind[x])[0];const ind=ii!=null?d.indicators[ii]:null;const res=ind==='reach'?null:(o.results||null);
+      const r={id:o.id,spend:Math.round(o.spend*100)/100,impressions:o.impressions,reach:null,result_indicator:ind,results:res,cost_per_result:res?o.spend/res:null};
+      if(camp)Object.assign(r,{clicks:o.clicks,link_clicks:o.link_clicks,ctr:o.impressions?o.clicks/o.impressions*100:null,cpm:o.impressions?o.spend/o.impressions*1000:null});return withMeta(level,r);});};
+  document.getElementById('rnote').textContent='კალენდრით არჩეულ თარიღებზე მოცვა და სიხშირე არ ითვლება (იხ. ქვემოთ „როგორ არის დათვლილი“).';
+  render({since:a,until:b,custom:true,campaigns:agg('campaigns',d.campaigns,true),adsets:agg('adsets',d.adsets),ads:agg('ads',d.ads)});
+}
+
+function render(D){
+  document.getElementById('period').textContent=dmy(D.since)+' – '+dmy(D.until);
+  for(const b of document.querySelectorAll('.pre'))b.classList.toggle('on',b.dataset.k===cur);
+  const thumbs=DATA.thumbs||{};
+  const projOf=c=>c.account===ACC_J?'jikia':c.account===ACC_V?'varketili':(VNAME.test(c.name)?'varketili':'jikia');
+  const camps=D.campaigns.filter(c=>c.spend>0).map(c=>Object.assign({},c,{project:projOf(c),is_msg:c.result_indicator===MSG,result_label:lab(c.result_indicator),frequency:c.reach?c.impressions/c.reach:null})).sort((a,b)=>b.spend-a.spend);
+  const cmap=new Map(camps.map(c=>[c.id,c]));
+  const sets=D.adsets.filter(s=>s.spend>0).map(s=>Object.assign({},s,{result_label:lab(s.result_indicator),frequency:s.reach?s.impressions/s.reach:null})).sort((a,b)=>b.spend-a.spend);
+  const ads=D.ads.filter(a=>a.spend>0).map(a=>Object.assign({},a,{result_label:lab(a.result_indicator),frequency:a.reach?a.impressions/a.reach:null})).sort((a,b)=>b.spend-a.spend);
+  const K={};
+  for(const key of ['jikia','varketili']){
+    const rows=camps.filter(r=>r.project===key),msg=rows.filter(r=>r.is_msg);
+    const sum=(f,rs=rows)=>rs.reduce((s,r)=>s+(Number(r[f])||0),0);
+    const imp=sum('impressions'),cl=sum('clicks'),reach=D.custom?null:sum('reach'),spend=sum('spend'),conv=sum('results',msg),ms=sum('spend',msg);
+    K[key]={spend,impressions:imp,reach,link_clicks:sum('link_clicks'),frequency:reach?imp/reach:null,ctr:imp?cl/imp*100:null,cpm:imp?spend/imp*1000:null,conversations:conv,msg_spend:ms,cost_per_conv:conv?ms/conv:null,campaigns:rows.length,active:rows.filter(r=>r.status==='ACTIVE').length};
+  }
+  // hero
+  const sms=document.getElementById('sms');sms.replaceChildren();
+  for(const key of ['jikia','varketili']){const k=K[key];const b=el('div','smsbox');b.append(el('span','p',PROJ[key]));const n=el('span');n.append(el('span','big num',fi(k.conversations)),' ',el('span','u','სმს (დაწყებული მიმოწერა)'));b.append(n);const r=el('div','row num');r.innerHTML='';[['ფასი 1 სმს-ზე',fm(k.cost_per_conv)],['სმს კამპანიებზე დაიხარჯა',fm(k.msg_spend)],['პროექტის მთლიანი ხარჯი',fm(k.spend)]].forEach(([l,v])=>{const s=el('span',null,l+': ');s.append(el('b',null,v));r.append(s);});b.append(r);sms.append(b);}
+  const j=K.jikia,v=K.varketili;
+  let cheaper='—';if(j.cost_per_conv!=null&&v.cost_per_conv!=null)cheaper=j.cost_per_conv<v.cost_per_conv?'ჯიქიაზე':j.cost_per_conv>v.cost_per_conv?'ვარკეთილზე':'ორივეზე თანაბრად';
+  document.getElementById('take').textContent=`ჯიქიაზე დაიხარჯა ${fm(j.spend)} და მიღებულია ${fi(j.conversations)} მიმოწერა (${fm(j.cost_per_conv)} თითოზე). ვარკეთილზე დაიხარჯა ${fm(v.spend)} და მიღებულია ${fi(v.conversations)} მიმოწერა (${fm(v.cost_per_conv)} თითოზე). მიმოწერა უფრო იაფი ჯდება ${cheaper}.`;
+  const root=document.getElementById('projects');root.replaceChildren();
+  const tip=document.getElementById('tip');
+  const imgOf=cid=>cid&&thumbs[cid]?thumbs[cid]:null;
+  for(const key of ['jikia','varketili']){
+    const k=K[key],sec=el('section','proj');
+    const ph=el('div','ph');ph.append(el('h2',null,PROJ[key]),el('span','tag',TAGS[key]));sec.append(ph);
+    sec.append(el('h3',null,'ჯამური მაჩვენებლები · პერიოდში'));
+    const cards=el('div','cards');
+    [[1,'სმს (დაწყებული მიმოწერა)',fi(k.conversations),'მესიჯის კამპანიების ჯამი'],[1,'ფასი 1 სმს-ზე',fm(k.cost_per_conv),'მესიჯის კამპანიების ხარჯი ÷ სმს'],[1,'დახარჯული თანხა',fm(k.spend),'მათ შორის სმს კამპანიებზე '+fm(k.msg_spend)],[0,'ჩვენებები',fi(k.impressions),'CPM '+fm(k.cpm)],[0,'მოცვა (კამპანიების ჯამი)',fi(k.reach),D.custom?'კალენდრით არჩეულ თარიღებზე არ ითვლება':'ერთი ადამიანი შეიძლება რამდენიმე კამპანიაში ჩაითვალოს'],[0,'საშუალო სიხშირე',f2(k.frequency),'ჩვენებები ÷ მოცვის ჯამი'],[0,'ლინკზე დაკლიკება',fi(k.link_clicks),'CTR (ყველა კლიკი) '+pct(k.ctr)],[0,'კამპანიები ხარჯით',fi(k.campaigns),'აქტიური ახლა: '+k.active]].forEach(([h,l,val,f])=>{const c=el('div','card'+(h?' hero':''));c.append(el('span','l',l),el('span','v num',val),el('span','f num',f));cards.append(c);});
+    sec.append(cards);
+    // result totals
+    sec.append(el('p','note','შედეგები მიზნის მიხედვით — თითო ტიპი ცალკე ჯამდება:'));
+    const g=new Map();camps.filter(r=>r.project===key).forEach(r=>{const l=r.result_label||'სხვა';const o=g.get(l)||{label:l,is_msg:r.is_msg,results:0,spend:0,n:0};o.results+=Number(r.results)||0;o.spend+=r.spend;o.n++;g.set(l,o);});
+    const rt=el('div','rt');[...g.values()].sort((a,b)=>(b.is_msg-a.is_msg)||(b.spend-a.spend)).forEach(o=>{const per=o.label==='მოცვა'?1000:1;const cost=o.results?o.spend/o.results*per:null;const c=el('div','rtc'+(o.is_msg?' msg':''));c.append(el('span','l',o.is_msg?'სმს (მიმოწერა)':o.label),el('span','v num',fi(o.results)),el('span','f num',(per===1000?'ფასი 1000 ადამიანზე':'ფასი ერთზე')+': '+fm3(cost)),el('span','f num','ხარჯი: '+fm(o.spend)+' · '+o.n+' კამპანია'));rt.append(c);});
+    sec.append(rt);
+    // bars
+    const bp=el('div','panel');bp.append(el('h3',null,'ხარჯი კამპანიების მიხედვით'));
+    const lg=el('div','legend');lg.innerHTML='<span><i class="sw" style="background:var(--brand)"></i>მიმოწერის კამპანია</span><span><i class="sw" style="background:var(--other)"></i>სხვა მიზანი (მოცვა, ჩართულობა, ტრაფიკი)</span>';bp.append(lg);
+    const rows=camps.filter(r=>r.project===key),mx=Math.max(...rows.map(r=>r.spend),1);
+    rows.forEach(r=>{const b=el('div','bar');b.append(el('div','n',r.name));const t=el('div','t');const bb=el('div','b');bb.style.width=Math.max(.5,r.spend/mx*72)+'%';bb.style.background=r.is_msg?'var(--brand)':'var(--other)';t.append(bb,el('span','e num',fm(r.spend)+(r.results!=null?' · '+fi(r.results)+' '+r.result_label:'')));b.append(t);
+      b.addEventListener('pointermove',ev=>{tip.replaceChildren(el('b',null,r.name));[['სტატუსი',st(r.status)],['ხარჯი',fm(r.spend)],['შედეგი',r.results==null?'—':fi(r.results)+' '+r.result_label],['ფასი შედეგზე',fm(r.cost_per_result)],['ჩვენებები',fi(r.impressions)],['მოცვა',fi(r.reach)],['სიხშირე',f2(r.frequency)],['ლინკზე კლიკი',fi(r.link_clicks)],['CTR',pct(r.ctr)]].forEach(([a,c])=>tip.append(el('div',null,a+': '+c)));tip.hidden=false;let x=ev.clientX+14,y=ev.clientY+14;const w=tip.offsetWidth,h=tip.offsetHeight;if(x+w>innerWidth)x=ev.clientX-w-14;if(y+h>innerHeight)y=ev.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px';});
+      b.addEventListener('pointerleave',()=>tip.hidden=true);bp.append(b);});
+    sec.append(bp);
+    // ads-manager table
+    sec.append(amTable(key));
+    root.append(sec);
+  }
+  function amTable(key){
+    const sel={campaigns:new Set(),adsets:new Set()};let tab='campaigns';
+    const p=el('div','panel');const tabs=el('div','tabs');const note=el('p','note','მონიშნეთ კამპანია (☐) და „რეკლამების ჯგუფები“ ჩანართზე მხოლოდ მისი ჯგუფები გამოჩნდება; სახელზე დაჭერა პირდაპირ შემდეგ დონეზე გადაგიყვანთ.');
+    const tw=el('div','tw');p.append(tabs,note,tw);
+    const campIds=new Set(camps.filter(c=>c.project===key).map(c=>c.id));
+    const T={campaigns:'კამპანიები',adsets:'რეკლამების ჯგუფები',ads:'რეკლამები'};
+    const topImg=pred=>{const a=ads.find(x=>pred(x)&&imgOf(x.creative_id));return a?imgOf(a.creative_id):null;};
+    function draw(){
+      tabs.replaceChildren();for(const t of Object.keys(T)){const b=el('button','tab'+(t===tab?' on':''),T[t]);b.type='button';if(t!=='campaigns'){const n=t==='adsets'?sel.campaigns.size:(sel.adsets.size||sel.campaigns.size);if(n)b.textContent+=' · '+n+(t==='ads'&&sel.adsets.size?' ჯგუფისთვის':' კამპანიისთვის');}b.onclick=()=>{tab=t;draw();};tabs.append(b);}
+      let rows;
+      if(tab==='campaigns')rows=camps.filter(c=>c.project===key);
+      else if(tab==='adsets')rows=sets.filter(s=>campIds.has(s.campaign_id)&&(!sel.campaigns.size||sel.campaigns.has(s.campaign_id)));
+      else rows=ads.filter(a=>campIds.has(a.campaign_id)&&(!sel.campaigns.size||sel.campaigns.has(a.campaign_id))&&(!sel.adsets.size||sel.adsets.has(a.adset_id)));
+      const tb=el('table');tb.innerHTML='<thead><tr><th></th><th>'+({campaigns:'კამპანია',adsets:'რეკლამების ჯგუფი',ads:'რეკლამა'}[tab])+'</th><th>მიწოდება</th><th class="r">შედეგი</th><th class="r">ფასი შედეგზე</th><th class="r">ბიუჯეტი</th><th class="r">დახარჯული თანხა</th><th class="r">მოცვა</th><th class="r">ჩვენებები</th><th class="r">სიხშირე</th></tr></thead>';
+      const body=el('tbody');
+      if(tab!=='campaigns'&&(sel.campaigns.size||sel.adsets.size)){const tr=el('tr'),td=el('td');td.colSpan=10;td.append('ფილტრი აქტიურია');const c=el('button','chip','✕ მონიშვნის მოხსნა');c.onclick=()=>{sel.campaigns.clear();sel.adsets.clear();draw();};td.append(c);tr.append(td);body.append(tr);}
+      if(!rows.length){const tr=el('tr'),td=el('td',null,'პერიოდში ხარჯი არ ყოფილა');td.colSpan=10;tr.append(td);body.append(tr);}
+      for(const r of rows){
+        const tr=el('tr');const c0=el('td');
+        if(tab!=='ads'){const cb=el('input');cb.type='checkbox';const s=tab==='campaigns'?sel.campaigns:sel.adsets;cb.checked=s.has(r.id);cb.onchange=()=>{cb.checked?s.add(r.id):s.delete(r.id);if(tab==='campaigns')sel.adsets.clear();draw();};c0.append(cb);}
+        tr.append(c0);
+        const c1=el('td'),nm=el('div','nm');const img=tab==='ads'?imgOf(r.creative_id):tab==='adsets'?topImg(a=>a.adset_id===r.id):topImg(a=>a.campaign_id===r.id);
+        if(img){const i=el('img','th');i.src=img;i.alt='';i.loading='lazy';nm.append(i);}else nm.append(el('span','th','—'));
+        const box=el('span');
+        if(tab!=='ads'){const l=el('button','lnk',r.name);l.type='button';l.onclick=()=>{if(tab==='campaigns'){sel.campaigns.clear();sel.campaigns.add(r.id);sel.adsets.clear();tab='adsets';}else{sel.adsets.clear();sel.adsets.add(r.id);tab='ads';}draw();};box.append(l);
+          const nS=sets.filter(x=>x.campaign_id===r.id).length,nA=ads.filter(x=>(tab==='campaigns'?x.campaign_id:x.adset_id)===r.id).length;box.append(el('span','s2',tab==='campaigns'?nS+' ჯგუფი · '+nA+' რეკლამა':nA+' რეკლამა'));}
+        else{box.append(el('span',null,r.name));const cp=cmap.get(r.campaign_id),as=sets.find(x=>x.id===r.adset_id);box.append(el('span','s2',(cp?cp.name:'')+(as?' › '+as.name:'')));}
+        nm.append(box);c1.append(nm);tr.append(c1);
+        const c2=el('td');c2.append(el('i','dot'+(r.status==='ACTIVE'?' on':'')),st(r.status));tr.append(c2);
+        const num=(a,b)=>{const td=el('td','r num');td.append(a);if(b)td.append(el('span','s2',b));tr.append(td);};
+        num(r.results==null?'—':fi(r.results),r.results==null?'':r.result_label);
+        num(r.cost_per_result==null?'—':fm(r.cost_per_result),r.cost_per_result==null?'':'ერთ '+(r.result_label?r.result_label+'ზე':'შედეგზე'));
+        if(tab==='ads')num('—');else if(r.budget!=null)num(fm(r.budget),r.budget_type==='daily'?'დღიური':'მთლიანი');else num(tab==='campaigns'?'ჯგუფის ბიუჯეტით':'კამპანიის ბიუჯეტით');
+        num(fm(r.spend));num(fi(r.reach));num(fi(r.impressions));num(f2(r.frequency));
+        body.append(tr);
+      }
+      tb.append(body);tw.replaceChildren(tb);
+    }
+    draw();return p;
+  }
+}
+})();
+</script>
+</body>
+</html>
