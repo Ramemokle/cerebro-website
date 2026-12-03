@@ -1,0 +1,33 @@
+name: Refresh Figurebi report
+
+on:
+  schedule:
+    - cron: '17 3 * * *'   # every day at 07:17 Tbilisi time (03:17 UTC)
+  workflow_dispatch:        # "Run workflow" button for a manual refresh
+
+permissions:
+  contents: write
+
+concurrency:
+  group: figurebi-refresh
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pull numbers from Meta
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+        run: python tools/figurebi/refresh.py
+      - name: Commit if changed
+        run: |
+          git config user.name "figurebi-bot"
+          git config user.email "figurebi-bot@users.noreply.github.com"
+          git add figurebi/data.json
+          git diff --cached --quiet || git commit -m "Refresh Figurebi report data"
+          git push
