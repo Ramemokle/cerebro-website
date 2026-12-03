@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh figurebi/data.json from the Meta Marketing API.
+"""Refresh figurebi-social-media-ads-report/data.json from the Meta Marketing API.
 
 Runs in GitHub Actions (see .github/workflows/figurebi-refresh.yml).
 Needs env META_TOKEN: a long-lived System User access token with ads_read
@@ -17,7 +17,7 @@ from datetime import datetime, timezone, timedelta
 GRAPH = 'https://graph.facebook.com/v25.0'
 ACCOUNTS = ['993041865330796', '378424101570754', '365413213009858']  # Figurebi, Figurebi / Varketili, Figurebi 2
 PRESETS = ['yesterday', 'last_7d', 'last_14d', 'last_30d', 'this_month', 'last_month', 'maximum']
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'figurebi', 'data.json')
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'figurebi-social-media-ads-report', 'data.json')
 TOKEN = os.environ.get('META_TOKEN', '').strip()
 if not TOKEN:
     sys.exit('META_TOKEN is not set')
