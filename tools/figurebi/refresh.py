@@ -7,7 +7,7 @@ on the three Figurebi ad accounts. Uses only the Python standard library.
 
 data.json holds:
   presets  - exact numbers (incl. reach) for yesterday / 7 / 14 / 30 days / this month / last month
-  daily    - one row per entity per day for the last DAILY_DAYS days, for custom calendar ranges
+  daily    - one row per entity per day for the whole account history, for custom calendar ranges
   meta     - names, statuses, budgets, parents of campaigns / ad sets / ads
   thumbs   - small ad thumbnails as data URLs (Meta's thumbnail URLs expire)
 """
@@ -16,8 +16,7 @@ from datetime import datetime, timezone, timedelta
 
 GRAPH = 'https://graph.facebook.com/v25.0'
 ACCOUNTS = ['993041865330796', '378424101570754', '365413213009858']  # Figurebi, Figurebi / Varketili, Figurebi 2
-PRESETS = ['yesterday', 'last_7d', 'last_14d', 'last_30d', 'this_month', 'last_month']
-DAILY_DAYS = 90
+PRESETS = ['yesterday', 'last_7d', 'last_14d', 'last_30d', 'this_month', 'last_month', 'maximum']
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'figurebi', 'data.json')
 TOKEN = os.environ.get('META_TOKEN', '').strip()
 if not TOKEN:
@@ -132,36 +131,36 @@ for preset in PRESETS:
     presets[preset] = p
     print(preset, p['since'], p['until'], len(p['campaigns']), len(p['adsets']), len(p['ads']))
 
-# ---- daily rows for custom ranges (reach is not additive, so it is left out) ----
-today = datetime.now(TBS).date()
-d_until = today - timedelta(days=1)
-d_since = today - timedelta(days=DAILY_DAYS)
-days = [(d_since + timedelta(days=i)).isoformat() for i in range(DAILY_DAYS)]
-day_ix = {d: i for i, d in enumerate(days)}
-indicators = []
-daily = {'since': d_since.isoformat(), 'until': d_until.isoformat(), 'days': days, 'indicators': indicators,
-         'cols': ['id', 'day', 'spend', 'impressions', 'clicks', 'link_clicks', 'indicator', 'results'],
-         'campaigns': [], 'adsets': [], 'ads': []}
+# ---- daily rows for custom ranges, whole history (reach is not additive, so it is left out) ----
+raw = {'campaigns': [], 'adsets': [], 'ads': []}
 for acct in ACCOUNTS:
     for level, key in LEVELS:
-        rows = get(f'act_{acct}/insights', {'level': level, 'time_increment': 1,
-                                             'time_range': json.dumps({'since': daily['since'], 'until': daily['until']}),
+        rows = get(f'act_{acct}/insights', {'level': level, 'time_increment': 1, 'date_preset': 'maximum',
                                              'fields': f'{level}_id,spend,impressions,clicks,inline_link_clicks,objective_results', 'limit': 500})
         for r in rows:
-            sp = num(r.get('spend')) or 0
-            if sp <= 0 or r.get('date_start') not in day_ix:
-                continue
-            ind, val = objective_result(r)
-            if ind and ind not in indicators:
-                indicators.append(ind)
-            daily[key].append([r[f'{level}_id'], day_ix[r['date_start']], round(sp, 2), int(num(r.get('impressions')) or 0),
-                               int(num(r.get('clicks')) or 0), int(num(r.get('inline_link_clicks')) or 0),
-                               indicators.index(ind) if ind else -1, val or 0])
-        if level == 'ad':
-            for r in rows:
-                cid = meta['ads'].get(r.get('ad_id'), {}).get('creative_id')
-                if cid:
-                    creative_ids.add(cid)
+            if (num(r.get('spend')) or 0) > 0 and r.get('date_start'):
+                raw[key].append(r)
+                if level == 'ad':
+                    cid = meta['ads'].get(r.get('ad_id'), {}).get('creative_id')
+                    if cid:
+                        creative_ids.add(cid)
+all_days = sorted({r['date_start'] for k in raw for r in raw[k]})
+d0 = datetime.fromisoformat(all_days[0]).date() if all_days else datetime.now(TBS).date()
+d1 = datetime.fromisoformat(all_days[-1]).date() if all_days else d0
+days = [(d0 + timedelta(days=i)).isoformat() for i in range((d1 - d0).days + 1)]
+day_ix = {d: i for i, d in enumerate(days)}
+indicators = []
+daily = {'since': days[0], 'until': days[-1], 'days': days, 'indicators': indicators,
+         'cols': ['id', 'day', 'spend', 'impressions', 'clicks', 'link_clicks', 'indicator', 'results'],
+         'campaigns': [], 'adsets': [], 'ads': []}
+for level, key in LEVELS:
+    for r in raw[key]:
+        ind, val = objective_result(r)
+        if ind and ind not in indicators:
+            indicators.append(ind)
+        daily[key].append([r[f'{level}_id'], day_ix[r['date_start']], round(num(r.get('spend')), 2), int(num(r.get('impressions')) or 0),
+                           int(num(r.get('clicks')) or 0), int(num(r.get('inline_link_clicks')) or 0),
+                           indicators.index(ind) if ind else -1, val or 0])
 print('daily', daily['since'], daily['until'], len(daily['campaigns']), len(daily['adsets']), len(daily['ads']))
 
 # keep only metadata for entities that appear in the data

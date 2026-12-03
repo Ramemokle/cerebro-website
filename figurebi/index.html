@@ -131,7 +131,7 @@ const st=s=>({ACTIVE:'აქტიური',PAUSED:'გამორთული
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
 const dmy=s=>{if(!s)return'—';const[y,m,d]=s.split('-');return d+'.'+m+'.'+y;};
 
-const PRE=[['yesterday','გუშინ (1 დღე)'],['last_7d','7 დღე'],['last_14d','14 დღე'],['last_30d','30 დღე'],['this_month','ეს თვე'],['last_month','წინა თვე']];
+const PRE=[['yesterday','გუშინ (1 დღე)'],['last_7d','7 დღე'],['last_14d','14 დღე'],['last_30d','30 დღე'],['this_month','ეს თვე'],['last_month','წინა თვე'],['maximum','მთელი ისტორია']];
 let DATA=null,cur=null;
 fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(init).catch(e=>{document.getElementById('projects').innerHTML='<div class="err">მონაცემები ვერ ჩაიტვირთა. სცადეთ მოგვიანებით.</div>';console.error(e);});
 
