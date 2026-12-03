@@ -18,8 +18,16 @@ h2{font-size:24px;font-weight:600;margin:0}
 h3{font-size:16px;font-weight:600;margin:0 0 8px}
 .sub,.note,.tag{color:var(--muted);font-size:13px}
 .sub{margin:6px 0 0}.note{margin:0 0 10px}
-.brandline{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin-bottom:14px}
-.brandline img{height:22px}
+.brandline{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin-bottom:18px}
+.brand{display:inline-flex;position:relative;isolation:isolate}
+.brand img{height:44px;width:auto;display:block;animation:logo-in .9s cubic-bezier(.2,.7,.2,1) both;transition:transform .35s ease,filter .35s ease}
+.brand:hover img{transform:translateY(-1px) scale(1.03);filter:drop-shadow(0 0 10px rgba(76,87,240,.6))}
+@keyframes logo-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.brand img{animation:none}}
+@media (max-width:600px){.brand img{height:36px}}
+/* funnel stream behind the page, same as cerebro.ge home */
+.net-page{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1}
 .num{font-variant-numeric:tabular-nums}
 .sms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px}
 .smsbox{background:var(--panel);border:2px solid var(--brand);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px}
@@ -85,9 +93,10 @@ summary{cursor:pointer;color:var(--fg)}
 </style>
 </head>
 <body>
+<canvas class="net-page" aria-hidden="true"></canvas>
 <div class="wrap" id="app">
   <header>
-    <div class="brandline"><img src="/assets/cerebro-logo-white.svg" alt="Cerebro"><span>· ანგარიში</span></div>
+    <div class="brandline"><a class="brand" href="/" aria-label="Cerebro — მთავარი გვერდი"><img src="/assets/cerebro-logo-white-animated.svg" alt="Cerebro" width="1567" height="482"></a><span>· ანგარიში</span></div>
     <h1>ფიგურები — Meta რეკლამის ანგარიში</h1>
     <p class="sub">პერიოდი: <b id="period">—</b> · სამი სარეკლამო ექაუნთი: Figurebi, Figurebi / Varketili, Figurebi 2 · თანხები USD-ში<br>განახლდა: <span id="updated">—</span></p>
     <div class="range" id="range">
@@ -256,6 +265,38 @@ function render(D){
     draw();return p;
   }
 }
+})();
+</script>
+<script>
+// Funnel stream from the cerebro.ge home page: leads enter wide on the left and narrow through
+// Awareness -> Consideration -> Remarketing -> Conversion; follows the mouse, a click adds a burst.
+(function(){
+  var cv=document.querySelector('canvas.net-page');if(!cv||!cv.getContext)return;
+  var ctx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W=0,H=0,ty=0,t=0,dpr=Math.min(devicePixelRatio||1,2),pts=[],mouse={y:0,on:false};
+  var stg=['174,179,248','144,151,246','112,121,243','76,87,240'];
+  function spawn(x){return {x:x,s:Math.random()*2-1,v:1+Math.random()*1.6,w:Math.random()*6.283};}
+  function size(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ty=H/2;
+    var n=Math.round(Math.min(520,W*H/1900));pts=[];for(var i=0;i<n;i++)pts.push(spawn(Math.random()*W));}
+  size();addEventListener('resize',size);
+  addEventListener('pointermove',function(e){mouse.y=e.clientY;mouse.on=true;});
+  document.documentElement.addEventListener('pointerleave',function(){mouse.on=false;});
+  addEventListener('pointerdown',function(){if(reduce)return;for(var i=0;i<60;i++)pts.push(spawn(-Math.random()*80));});
+  function frame(){
+    t++;ctx.clearRect(0,0,W,H);
+    var goal=mouse.on?Math.max(H*.12,Math.min(H*.88,mouse.y)):H*.5+Math.sin(t*.008)*H*.06;
+    ty+=(goal-ty)*.06;
+    for(var i=pts.length-1;i>=0;i--){var p=pts[i],u=Math.max(0,Math.min(1,p.x/W)),
+        spread=H*.46*Math.pow(1-u,1.4)+3,cy=H/2+(ty-H/2)*u,y=cy+p.s*spread+Math.sin(p.w+t*.03)*4*(1-u);
+      if(!reduce)p.x+=p.v*(1+u*1.5);
+      var st=Math.min(3,Math.floor(u*4));
+      ctx.fillStyle='rgba('+stg[st]+','+(.3+u*.6)+')';ctx.beginPath();ctx.arc(p.x,y,1+u*1.6,0,6.283);ctx.fill();
+      if(p.x>W){if(pts.length>560)pts.splice(i,1);else pts[i]=spawn(-Math.random()*40);}
+    }
+    ctx.fillStyle='rgba('+stg[3]+',.95)';ctx.beginPath();ctx.arc(W-4,ty,4.5,0,6.283);ctx.fill();
+    if(!reduce)requestAnimationFrame(frame);
+  }
+  frame();
 })();
 </script>
 </body>
