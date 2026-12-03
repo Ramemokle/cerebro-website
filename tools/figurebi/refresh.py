@@ -24,6 +24,10 @@ if not TOKEN:
 TBS = timezone(timedelta(hours=4))
 
 
+class MetaError(Exception):
+    pass
+
+
 def get(path, params):
     params = dict(params, access_token=TOKEN)
     url = f'{GRAPH}/{path}?' + urllib.parse.urlencode(params)
@@ -36,8 +40,9 @@ def get(path, params):
                 break
             except urllib.error.HTTPError as e:
                 body = e.read().decode('utf-8', 'replace')
-                if attempt == 4 or e.code not in (429, 500, 502, 503):
-                    sys.exit(f'Meta API error {e.code} on {path}: {body[:500]}')
+                too_much = 'reduce the amount of data' in body
+                if too_much or attempt == 4 or e.code not in (429, 500, 502, 503):
+                    raise MetaError(f'Meta API error {e.code} on {path}: {body[:500]}')
                 time.sleep(10 * (attempt + 1))
             except urllib.error.URLError:
                 if attempt == 4:
@@ -124,7 +129,7 @@ for preset in PRESETS:
                     continue
                 p['since'], p['until'] = r.get('date_start', p['since']), r.get('date_stop', p['until'])
                 p[key].append(row_from(level, r, acct))
-                if level == 'ad':
+                if level == 'ad' and preset != 'maximum':
                     cid = meta['ads'].get(r['ad_id'], {}).get('creative_id')
                     if cid:
                         creative_ids.add(cid)
@@ -132,18 +137,38 @@ for preset in PRESETS:
     print(preset, p['since'], p['until'], len(p['campaigns']), len(p['adsets']), len(p['ads']))
 
 # ---- daily rows for custom ranges, whole history (reach is not additive, so it is left out) ----
+# Asking for the whole history in one call is too much for Meta, so it goes month by month
+# and halves a window again if Meta still says it is too big.
+def daily_rows(acct, level, since, until):
+    try:
+        return get(f'act_{acct}/insights', {'level': level, 'time_increment': 1,
+                                             'time_range': json.dumps({'since': since.isoformat(), 'until': until.isoformat()}),
+                                             'fields': f'{level}_id,spend,impressions,clicks,inline_link_clicks,objective_results', 'limit': 500})
+    except MetaError as e:
+        if 'reduce the amount of data' not in str(e) or since >= until:
+            raise
+        mid = since + (until - since) // 2
+        return daily_rows(acct, level, since, mid) + daily_rows(acct, level, mid + timedelta(days=1), until)
+
+
+def months(start, end):
+    cur = start.replace(day=1)
+    while cur <= end:
+        nxt = (cur.replace(day=28) + timedelta(days=4)).replace(day=1)
+        yield max(cur, start), min(nxt - timedelta(days=1), end)
+        cur = nxt
+
+
+hist_start = datetime.fromisoformat(presets['maximum']['since'] or presets['last_30d']['since']).date()
+today = datetime.now(TBS).date()
 raw = {'campaigns': [], 'adsets': [], 'ads': []}
 for acct in ACCOUNTS:
     for level, key in LEVELS:
-        rows = get(f'act_{acct}/insights', {'level': level, 'time_increment': 1, 'date_preset': 'maximum',
-                                             'fields': f'{level}_id,spend,impressions,clicks,inline_link_clicks,objective_results', 'limit': 500})
-        for r in rows:
-            if (num(r.get('spend')) or 0) > 0 and r.get('date_start'):
-                raw[key].append(r)
-                if level == 'ad':
-                    cid = meta['ads'].get(r.get('ad_id'), {}).get('creative_id')
-                    if cid:
-                        creative_ids.add(cid)
+        for a, b in months(hist_start, today):
+            for r in daily_rows(acct, level, a, b):
+                if (num(r.get('spend')) or 0) > 0 and r.get('date_start'):
+                    raw[key].append(r)
+    print('daily rows so far', acct, {k: len(v) for k, v in raw.items()})
 all_days = sorted({r['date_start'] for k in raw for r in raw[k]})
 d0 = datetime.fromisoformat(all_days[0]).date() if all_days else datetime.now(TBS).date()
 d1 = datetime.fromisoformat(all_days[-1]).date() if all_days else d0
@@ -174,6 +199,11 @@ for k in meta:
     meta[k] = {i: m for i, m in meta[k].items() if i in used[k]}
 
 # ---- thumbnails -------------------------------------------------------------
+# recent ads plus the 150 biggest spenders of all time; the rest show without a picture
+for r in sorted(presets['maximum']['ads'], key=lambda r: -r['spend'])[:150]:
+    cid = meta['ads'].get(r['id'], {}).get('creative_id')
+    if cid:
+        creative_ids.add(cid)
 thumbs = {}
 ids = sorted(creative_ids)
 for i in range(0, len(ids), 50):
