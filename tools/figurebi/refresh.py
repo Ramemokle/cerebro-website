@@ -60,21 +60,36 @@ def num(v):
         return None
 
 
-def objective_result(row):
-    """(indicator, value) from objective_results, like Ads Manager's Results column."""
+MSG = 'onsite_conversion.messaging_conversation_started_7d'
+# Ads Manager's "Results" column follows the campaign objective. The Graph API does not always return
+# objective_results, so the same result is rebuilt from the actions list.
+BY_OBJECTIVE = {
+    'OUTCOME_ENGAGEMENT': [MSG, 'post_engagement'], 'MESSAGES': [MSG],
+    'OUTCOME_LEADS': ['lead', MSG], 'LEAD_GENERATION': ['lead', MSG],
+    'OUTCOME_TRAFFIC': ['link_click', 'omni_landing_page_view'], 'LINK_CLICKS': ['link_click'],
+    'OUTCOME_SALES': ['offsite_conversion.fb_pixel_purchase', 'purchase', MSG], 'CONVERSIONS': ['offsite_conversion.fb_pixel_purchase', MSG],
+    'VIDEO_VIEWS': ['video_view'], 'POST_ENGAGEMENT': ['post_engagement'], 'PAGE_LIKES': ['like'],
+}
+REACH_OBJECTIVES = {'OUTCOME_AWARENESS', 'REACH', 'BRAND_AWARENESS'}
+
+
+def objective_result(row, objective=None):
+    """(indicator, value) like Ads Manager's Results column."""
     res = row.get('objective_results') or []
     if isinstance(res, dict):
         res = [res]
     for r in res:
         ind = r.get('indicator') or r.get('action_type')
         vals = r.get('values')
-        val = None
-        if isinstance(vals, list) and vals:
-            val = num(vals[0].get('value'))
-        elif 'value' in r:
-            val = num(r.get('value'))
+        val = num(vals[0].get('value')) if isinstance(vals, list) and vals else num(r.get('value'))
         if ind:
             return ind, val
+    if objective in REACH_OBJECTIVES:
+        return 'reach', num(row.get('reach'))
+    acts = {a.get('action_type'): num(a.get('value')) for a in row.get('actions') or []}
+    for t in BY_OBJECTIVE.get(objective, [MSG, 'link_click', 'post_engagement']):
+        if acts.get(t):
+            return 'actions:' + t, acts[t]
     return None, None
 
 
@@ -90,6 +105,7 @@ def budget(obj):
 # ---- metadata -------------------------------------------------------------
 meta = {'campaigns': {}, 'adsets': {}, 'ads': {}}
 creative_ids = set()
+thumb_urls = {}
 for acct in ACCOUNTS:
     act = f'act_{acct}'
     for c in get(f'{act}/campaigns', {'fields': 'id,name,effective_status,objective,daily_budget,lifetime_budget', 'limit': 500}):
@@ -98,17 +114,23 @@ for acct in ACCOUNTS:
     for s in get(f'{act}/adsets', {'fields': 'id,name,campaign_id,effective_status,daily_budget,lifetime_budget', 'limit': 500}):
         b, bt = budget(s)
         meta['adsets'][s['id']] = dict(account=acct, name=s.get('name'), status=s.get('effective_status'), campaign_id=s.get('campaign_id'), budget=b, budget_type=bt)
-    for a in get(f'{act}/ads', {'fields': 'id,name,campaign_id,adset_id,effective_status,creative{id}', 'limit': 500}):
+    for a in get(f'{act}/ads', {'fields': 'id,name,campaign_id,adset_id,effective_status,creative{id,thumbnail_url}', 'limit': 500}):
         cid = (a.get('creative') or {}).get('id')
+        if cid and (a.get('creative') or {}).get('thumbnail_url'):
+            thumb_urls[cid] = a['creative']['thumbnail_url']
         meta['ads'][a['id']] = dict(account=acct, name=a.get('name'), status=a.get('effective_status'), campaign_id=a.get('campaign_id'), adset_id=a.get('adset_id'), creative_id=cid)
 
+def objective_of(r):
+    return meta['campaigns'].get(r.get('campaign_id'), {}).get('objective')
+
+
 LEVELS = (('campaign', 'campaigns'), ('adset', 'adsets'), ('ad', 'ads'))
-INS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpm,objective_results'
+INS = 'campaign_id,spend,impressions,reach,clicks,inline_link_clicks,ctr,cpm,actions'
 
 
 def row_from(level, r, acct):
     spend = num(r.get('spend')) or 0
-    ind, val = objective_result(r)
+    ind, val = objective_result(r, objective_of(r))
     out = dict(id=r[f'{level}_id'], account=acct, spend=round(spend, 2),
                impressions=num(r.get('impressions')) or 0, reach=num(r.get('reach')) or 0,
                result_indicator=ind, results=val,
@@ -143,7 +165,7 @@ def daily_rows(acct, level, since, until):
     try:
         return get(f'act_{acct}/insights', {'level': level, 'time_increment': 1,
                                              'time_range': json.dumps({'since': since.isoformat(), 'until': until.isoformat()}),
-                                             'fields': f'{level}_id,spend,impressions,clicks,inline_link_clicks,objective_results', 'limit': 500})
+                                             'fields': f'{level}_id,campaign_id,spend,impressions,clicks,inline_link_clicks,actions', 'limit': 500})
     except MetaError as e:
         if 'reduce the amount of data' not in str(e) or since >= until:
             raise
@@ -180,7 +202,9 @@ daily = {'since': days[0], 'until': days[-1], 'days': days, 'indicators': indica
          'campaigns': [], 'adsets': [], 'ads': []}
 for level, key in LEVELS:
     for r in raw[key]:
-        ind, val = objective_result(r)
+        ind, val = objective_result(r, objective_of(r))
+        if ind == 'reach':
+            val = 0          # reach is not additive across days
         if ind and ind not in indicators:
             indicators.append(ind)
         daily[key].append([r[f'{level}_id'], day_ix[r['date_start']], round(num(r.get('spend')), 2), int(num(r.get('impressions')) or 0),
@@ -205,28 +229,22 @@ for r in sorted(presets['maximum']['ads'], key=lambda r: -r['spend'])[:150]:
     if cid:
         creative_ids.add(cid)
 thumbs = {}
-ids = sorted(creative_ids)
-for i in range(0, len(ids), 50):
-    chunk = ids[i:i + 50]
-    url = f'{GRAPH}/?' + urllib.parse.urlencode({'ids': ','.join(chunk), 'fields': 'thumbnail_url', 'thumbnail_width': 96, 'thumbnail_height': 96, 'access_token': TOKEN})
-    try:
-        with urllib.request.urlopen(url, timeout=60) as r:
-            res = json.load(r)
-    except Exception as e:
-        print('thumbnail lookup failed:', e)
+failed = 0
+for cid in sorted(creative_ids):
+    t = thumb_urls.get(cid)
+    if not t:
         continue
-    for cid, obj in res.items():
-        t = obj.get('thumbnail_url')
-        if not t:
-            continue
-        try:
-            with urllib.request.urlopen(t, timeout=30) as r:
-                img = r.read()
-                ctype = r.headers.get('Content-Type', 'image/jpeg').split(';')[0]
-            if len(img) < 60000:
-                thumbs[cid] = f'data:{ctype};base64,' + base64.b64encode(img).decode()
-        except Exception:
-            pass
+    try:
+        with urllib.request.urlopen(t, timeout=30) as r:
+            img = r.read()
+            ctype = r.headers.get('Content-Type', 'image/jpeg').split(';')[0]
+        if len(img) < 60000:
+            thumbs[cid] = f'data:{ctype};base64,' + base64.b64encode(img).decode()
+    except Exception as e:
+        failed += 1
+        if failed <= 3:
+            print('thumbnail download failed:', cid, e)
+print('thumbnails wanted', len(creative_ids), 'with url', sum(1 for c in creative_ids if c in thumb_urls), 'saved', len(thumbs))
 
 out = dict(version=2, updated_at=datetime.now(TBS).isoformat(timespec='minutes'),
            presets=presets, daily=daily, meta=meta, thumbs=thumbs)
