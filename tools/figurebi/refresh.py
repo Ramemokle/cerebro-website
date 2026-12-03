@@ -4,17 +4,25 @@
 Runs in GitHub Actions (see .github/workflows/figurebi-refresh.yml).
 Needs env META_TOKEN: a long-lived System User access token with ads_read
 on the three Figurebi ad accounts. Uses only the Python standard library.
+
+data.json holds:
+  presets  - exact numbers (incl. reach) for yesterday / 7 / 14 / 30 days / this month / last month
+  daily    - one row per entity per day for the last DAILY_DAYS days, for custom calendar ranges
+  meta     - names, statuses, budgets, parents of campaigns / ad sets / ads
+  thumbs   - small ad thumbnails as data URLs (Meta's thumbnail URLs expire)
 """
-import base64, json, os, sys, time, urllib.parse, urllib.request
+import base64, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 
 GRAPH = 'https://graph.facebook.com/v25.0'
 ACCOUNTS = ['993041865330796', '378424101570754', '365413213009858']  # Figurebi, Figurebi / Varketili, Figurebi 2
-PRESET = 'last_30d'
-OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'figurebi', 'data.json')
+PRESETS = ['yesterday', 'last_7d', 'last_14d', 'last_30d', 'this_month', 'last_month']
+DAILY_DAYS = 90
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'figurebi', 'data.json')
 TOKEN = os.environ.get('META_TOKEN', '').strip()
 if not TOKEN:
     sys.exit('META_TOKEN is not set')
+TBS = timezone(timedelta(hours=4))
 
 
 def get(path, params):
@@ -22,16 +30,20 @@ def get(path, params):
     url = f'{GRAPH}/{path}?' + urllib.parse.urlencode(params)
     out = []
     while url:
-        for attempt in range(4):
+        for attempt in range(5):
             try:
-                with urllib.request.urlopen(url, timeout=60) as r:
+                with urllib.request.urlopen(url, timeout=90) as r:
                     data = json.load(r)
                 break
             except urllib.error.HTTPError as e:
                 body = e.read().decode('utf-8', 'replace')
-                if attempt == 3 or e.code not in (429, 500, 502, 503):
+                if attempt == 4 or e.code not in (429, 500, 502, 503):
                     sys.exit(f'Meta API error {e.code} on {path}: {body[:500]}')
-                time.sleep(5 * (attempt + 1))
+                time.sleep(10 * (attempt + 1))
+            except urllib.error.URLError:
+                if attempt == 4:
+                    raise
+                time.sleep(10 * (attempt + 1))
         out.extend(data.get('data', []))
         url = data.get('paging', {}).get('next')
     return out
@@ -45,7 +57,7 @@ def num(v):
 
 
 def objective_result(row):
-    """Return (indicator, value) from objective_results, like Ads Manager's Results column."""
+    """(indicator, value) from objective_results, like Ads Manager's Results column."""
     res = row.get('objective_results') or []
     if isinstance(res, dict):
         res = [res]
@@ -71,48 +83,98 @@ def budget(obj):
     return None, None
 
 
-INS_FIELDS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpm,objective_results'
-campaigns, adsets, ads, creative_ids = [], [], [], set()
-since = until = None
-
+# ---- metadata -------------------------------------------------------------
+meta = {'campaigns': {}, 'adsets': {}, 'ads': {}}
+creative_ids = set()
 for acct in ACCOUNTS:
     act = f'act_{acct}'
-    meta_c = {c['id']: c for c in get(f'{act}/campaigns', {'fields': 'id,name,effective_status,objective,daily_budget,lifetime_budget', 'limit': 500})}
-    meta_s = {s['id']: s for s in get(f'{act}/adsets', {'fields': 'id,name,campaign_id,effective_status,daily_budget,lifetime_budget', 'limit': 500})}
-    meta_a = {a['id']: a for a in get(f'{act}/ads', {'fields': 'id,name,campaign_id,adset_id,effective_status,creative{id}', 'limit': 500})}
+    for c in get(f'{act}/campaigns', {'fields': 'id,name,effective_status,objective,daily_budget,lifetime_budget', 'limit': 500}):
+        b, bt = budget(c)
+        meta['campaigns'][c['id']] = dict(account=acct, name=c.get('name'), status=c.get('effective_status'), objective=c.get('objective'), budget=b, budget_type=bt)
+    for s in get(f'{act}/adsets', {'fields': 'id,name,campaign_id,effective_status,daily_budget,lifetime_budget', 'limit': 500}):
+        b, bt = budget(s)
+        meta['adsets'][s['id']] = dict(account=acct, name=s.get('name'), status=s.get('effective_status'), campaign_id=s.get('campaign_id'), budget=b, budget_type=bt)
+    for a in get(f'{act}/ads', {'fields': 'id,name,campaign_id,adset_id,effective_status,creative{id}', 'limit': 500}):
+        cid = (a.get('creative') or {}).get('id')
+        meta['ads'][a['id']] = dict(account=acct, name=a.get('name'), status=a.get('effective_status'), campaign_id=a.get('campaign_id'), adset_id=a.get('adset_id'), creative_id=cid)
 
-    for level, store in (('campaign', campaigns), ('adset', adsets), ('ad', ads)):
-        rows = get(f'{act}/insights', {'level': level, 'date_preset': PRESET, 'fields': f'{level}_id,{INS_FIELDS}', 'limit': 500})
+LEVELS = (('campaign', 'campaigns'), ('adset', 'adsets'), ('ad', 'ads'))
+INS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpm,objective_results'
+
+
+def row_from(level, r, acct):
+    spend = num(r.get('spend')) or 0
+    ind, val = objective_result(r)
+    out = dict(id=r[f'{level}_id'], account=acct, spend=round(spend, 2),
+               impressions=num(r.get('impressions')) or 0, reach=num(r.get('reach')) or 0,
+               result_indicator=ind, results=val,
+               cost_per_result=round(spend / val * (1000 if ind == 'reach' else 1), 2) if val else None)
+    if level == 'campaign':
+        out.update(clicks=num(r.get('clicks')) or 0, link_clicks=num(r.get('inline_link_clicks')) or 0, ctr=num(r.get('ctr')), cpm=num(r.get('cpm')))
+    return out
+
+
+# ---- presets (exact, incl. reach) ----------------------------------------
+presets = {}
+for preset in PRESETS:
+    p = {'campaigns': [], 'adsets': [], 'ads': [], 'since': None, 'until': None}
+    for acct in ACCOUNTS:
+        for level, key in LEVELS:
+            for r in get(f'act_{acct}/insights', {'level': level, 'date_preset': preset, 'fields': f'{level}_id,{INS}', 'limit': 500}):
+                if (num(r.get('spend')) or 0) <= 0:
+                    continue
+                p['since'], p['until'] = r.get('date_start', p['since']), r.get('date_stop', p['until'])
+                p[key].append(row_from(level, r, acct))
+                if level == 'ad':
+                    cid = meta['ads'].get(r['ad_id'], {}).get('creative_id')
+                    if cid:
+                        creative_ids.add(cid)
+    presets[preset] = p
+    print(preset, p['since'], p['until'], len(p['campaigns']), len(p['adsets']), len(p['ads']))
+
+# ---- daily rows for custom ranges (reach is not additive, so it is left out) ----
+today = datetime.now(TBS).date()
+d_until = today - timedelta(days=1)
+d_since = today - timedelta(days=DAILY_DAYS)
+days = [(d_since + timedelta(days=i)).isoformat() for i in range(DAILY_DAYS)]
+day_ix = {d: i for i, d in enumerate(days)}
+indicators = []
+daily = {'since': d_since.isoformat(), 'until': d_until.isoformat(), 'days': days, 'indicators': indicators,
+         'cols': ['id', 'day', 'spend', 'impressions', 'clicks', 'link_clicks', 'indicator', 'results'],
+         'campaigns': [], 'adsets': [], 'ads': []}
+for acct in ACCOUNTS:
+    for level, key in LEVELS:
+        rows = get(f'act_{acct}/insights', {'level': level, 'time_increment': 1,
+                                             'time_range': json.dumps({'since': daily['since'], 'until': daily['until']}),
+                                             'fields': f'{level}_id,spend,impressions,clicks,inline_link_clicks,objective_results', 'limit': 500})
         for r in rows:
-            spend = num(r.get('spend')) or 0
-            if spend <= 0:
+            sp = num(r.get('spend')) or 0
+            if sp <= 0 or r.get('date_start') not in day_ix:
                 continue
-            since, until = r.get('date_start', since), r.get('date_stop', until)
             ind, val = objective_result(r)
-            base = dict(id=r[f'{level}_id'], account=acct, spend=round(spend, 2),
-                        impressions=num(r.get('impressions')) or 0, reach=num(r.get('reach')) or 0,
-                        result_indicator=ind, results=val,
-                        cost_per_result=round(spend / val * (1000 if ind == 'reach' else 1), 2) if val else None)
-            if level == 'campaign':
-                m = meta_c.get(base['id'], {})
-                b, bt = budget(m)
-                base.update(name=m.get('name', base['id']), status=m.get('effective_status'), objective=m.get('objective'),
-                            clicks=num(r.get('clicks')) or 0, link_clicks=num(r.get('inline_link_clicks')) or 0,
-                            ctr=num(r.get('ctr')), cpm=num(r.get('cpm')), budget=b, budget_type=bt)
-            elif level == 'adset':
-                m = meta_s.get(base['id'], {})
-                b, bt = budget(m)
-                base.update(name=m.get('name', base['id']), status=m.get('effective_status'), campaign_id=m.get('campaign_id'), budget=b, budget_type=bt)
-            else:
-                m = meta_a.get(base['id'], {})
-                cid = (m.get('creative') or {}).get('id')
+            if ind and ind not in indicators:
+                indicators.append(ind)
+            daily[key].append([r[f'{level}_id'], day_ix[r['date_start']], round(sp, 2), int(num(r.get('impressions')) or 0),
+                               int(num(r.get('clicks')) or 0), int(num(r.get('inline_link_clicks')) or 0),
+                               indicators.index(ind) if ind else -1, val or 0])
+        if level == 'ad':
+            for r in rows:
+                cid = meta['ads'].get(r.get('ad_id'), {}).get('creative_id')
                 if cid:
                     creative_ids.add(cid)
-                base.update(name=m.get('name', base['id']), status=m.get('effective_status'), campaign_id=m.get('campaign_id'),
-                            adset_id=m.get('adset_id'), creative_id=cid)
-            store.append(base)
+print('daily', daily['since'], daily['until'], len(daily['campaigns']), len(daily['adsets']), len(daily['ads']))
 
-# Thumbnails: Meta's thumbnail URLs expire, so embed small copies as data URLs.
+# keep only metadata for entities that appear in the data
+used = {k: set() for k in meta}
+for p in presets.values():
+    for k in used:
+        used[k].update(r['id'] for r in p[k])
+for k in used:
+    used[k].update(r[0] for r in daily[k])
+for k in meta:
+    meta[k] = {i: m for i, m in meta[k].items() if i in used[k]}
+
+# ---- thumbnails -------------------------------------------------------------
 thumbs = {}
 ids = sorted(creative_ids)
 for i in range(0, len(ids), 50):
@@ -137,10 +199,8 @@ for i in range(0, len(ids), 50):
         except Exception:
             pass
 
-tbs = timezone(timedelta(hours=4))
-out = dict(updated_at=datetime.now(tbs).isoformat(timespec='minutes'),
-           period=dict(preset=PRESET, since=since, until=until),
-           campaigns=campaigns, adsets=adsets, ads=ads, thumbs=thumbs)
+out = dict(version=2, updated_at=datetime.now(TBS).isoformat(timespec='minutes'),
+           presets=presets, daily=daily, meta=meta, thumbs=thumbs)
 with open(OUT, 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-print(f'campaigns={len(campaigns)} adsets={len(adsets)} ads={len(ads)} thumbs={len(thumbs)} period={since}..{until}')
+print('thumbs', len(thumbs), 'bytes', os.path.getsize(OUT))

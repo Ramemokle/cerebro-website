@@ -68,6 +68,16 @@ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .dot.on{background:var(--ok);opacity:1}
 input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--brand)}
 .chip{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:8px}
+
+.range{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
+.range label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.range input[type=date]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;color-scheme:dark}
+.range input[disabled]{opacity:.45}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.pre{font:inherit;font-size:13px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.pre.on{border-color:var(--brand);background:var(--panel);font-weight:600}
+.pre[disabled]{opacity:.4;cursor:not-allowed}
+.rnote{font-size:12px;color:var(--muted);width:100%}
 details{font-size:13px;color:var(--muted);line-height:1.6}
 summary{cursor:pointer;color:var(--fg)}
 .err{padding:30px;color:var(--muted)}
@@ -79,7 +89,13 @@ summary{cursor:pointer;color:var(--fg)}
   <header>
     <div class="brandline"><img src="/assets/cerebro-logo-white.svg" alt="Cerebro"><span>· კლიენტის ანგარიში</span></div>
     <h1>ფიგურები — Meta რეკლამის ანგარიში</h1>
-    <p class="sub">პერიოდი: <b id="period">—</b> (ბოლო 30 დღე) · სამი სარეკლამო ექაუნთი: Figurebi, Figurebi / Varketili, Figurebi 2 · თანხები USD-ში<br>განახლდა: <span id="updated">—</span></p>
+    <p class="sub">პერიოდი: <b id="period">—</b> · სამი სარეკლამო ექაუნთი: Figurebi, Figurebi / Varketili, Figurebi 2 · თანხები USD-ში<br>განახლდა: <span id="updated">—</span></p>
+    <div class="range" id="range">
+      <label>დან <input type="date" id="dSince" aria-label="პერიოდის დასაწყისი"></label>
+      <label>მდე <input type="date" id="dUntil" aria-label="პერიოდის დასასრული"></label>
+      <div class="presets" id="presets"></div>
+      <span class="rnote" id="rnote"></span>
+    </div>
     <div class="sms" id="sms"></div>
     <p class="take" id="take"></p>
   </header>
@@ -92,6 +108,7 @@ summary{cursor:pointer;color:var(--fg)}
       <li>„დაწყებული მიმოწერა“ — Meta-ს მეტრიკა „Messaging conversations started“ (7 დღის ფანჯარა), მხოლოდ მესიჯის კამპანიებიდან.</li>
       <li>„მოცვა (კამპანიების ჯამი)“ კამპანიების მოცვის მარტივი ჯამია — რეალური უნიკალური ადამიანების რიცხვი შეიძლება ნაკლები იყოს. სიხშირე = ჩვენებები ÷ მოცვა.</li>
       <li>ნაჩვენებია მხოლოდ ის, რამაც პერიოდში თანხა დახარჯა. მონაცემები ავტომატურად ახლდება დღეში ერთხელ, Meta-დან.</li>
+      <li>სწრაფი ღილაკები ზუსტ მონაცემებს აჩვენებს. კალენდრით არჩეულ თარიღებზე ხარჯი, ჩვენებები, კლიკები და შედეგები დღეების ჯამია, მოცვა და სიხშირე კი არ ითვლება, რადგან ერთი ადამიანი რამდენიმე დღეს ჩაითვლებოდა.</li>
     </ul>
   </details>
 </div>
@@ -114,12 +131,45 @@ const st=s=>({ACTIVE:'აქტიური',PAUSED:'გამორთული
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
 const dmy=s=>{if(!s)return'—';const[y,m,d]=s.split('-');return d+'.'+m+'.'+y;};
 
-fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(render).catch(e=>{document.getElementById('projects').innerHTML='<div class="err">მონაცემები ვერ ჩაიტვირთა. სცადეთ მოგვიანებით.</div>';console.error(e);});
+const PRE=[['yesterday','გუშინ (1 დღე)'],['last_7d','7 დღე'],['last_14d','14 დღე'],['last_30d','30 დღე'],['this_month','ეს თვე'],['last_month','წინა თვე']];
+let DATA=null,cur=null;
+fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(init).catch(e=>{document.getElementById('projects').innerHTML='<div class="err">მონაცემები ვერ ჩაიტვირთა. სცადეთ მოგვიანებით.</div>';console.error(e);});
+
+function init(D){
+  if(D.version!==2){const m={campaigns:{},adsets:{},ads:{}};for(const k in m)for(const r of D[k])m[k][r.id]=r;D={version:2,updated_at:D.updated_at,presets:{last_30d:{since:D.period.since,until:D.period.until,campaigns:D.campaigns,adsets:D.adsets,ads:D.ads}},daily:null,meta:m,thumbs:D.thumbs||{}};}
+  DATA=D;
+  const u=String(D.updated_at||'');document.getElementById('updated').textContent=u.length>=16?dmy(u.slice(0,10))+', '+u.slice(11,16)+' (თბილისის დროით)':u;
+  const box=document.getElementById('presets');
+  for(const [k,l] of PRE){const b=el('button','pre',l);b.type='button';b.dataset.k=k;if(!D.presets[k]){b.disabled=true;b.title='გამოჩნდება პირველი ავტომატური განახლების შემდეგ';}b.onclick=()=>showPreset(k);box.append(b);}
+  const ds=document.getElementById('dSince'),du=document.getElementById('dUntil');
+  if(D.daily){ds.min=du.min=D.daily.since;ds.max=du.max=D.daily.until;}
+  else{ds.disabled=du.disabled=true;document.getElementById('rnote').textContent='კალენდარი და დანარჩენი ღილაკები ჩაირთვება პირველი ავტომატური განახლების შემდეგ.';}
+  const onDate=()=>{if(!ds.value||!du.value)return;let a=ds.value,b=du.value;if(a>b)[a,b]=[b,a];if(D.daily){if(a<D.daily.since)a=D.daily.since;if(b>D.daily.until)b=D.daily.until;}showCustom(a,b);};
+  ds.onchange=onDate;du.onchange=onDate;
+  showPreset(D.presets.last_30d?'last_30d':Object.keys(D.presets)[0]);
+}
+function withMeta(level,r){return Object.assign({},DATA.meta[level][r.id]||{},r);}
+function showPreset(k){
+  const p=DATA.presets[k];cur=k;
+  document.getElementById('dSince').value=p.since||'';document.getElementById('dUntil').value=p.until||'';
+  if(DATA.daily)document.getElementById('rnote').textContent='';
+  render({since:p.since,until:p.until,custom:false,campaigns:p.campaigns.map(r=>withMeta('campaigns',r)),adsets:p.adsets.map(r=>withMeta('adsets',r)),ads:p.ads.map(r=>withMeta('ads',r))});
+}
+function showCustom(a,b){
+  const d=DATA.daily;cur=null;
+  const i0=d.days.indexOf(a),i1=d.days.indexOf(b);
+  const agg=(level,rows,camp)=>{const m=new Map();for(const [id,day,sp,im,cl,lc,ii,rv] of rows){if(day<i0||day>i1)continue;const o=m.get(id)||{id,spend:0,impressions:0,clicks:0,link_clicks:0,results:0,ind:{}};o.spend+=sp;o.impressions+=im;o.clicks+=cl;o.link_clicks+=lc;o.results+=rv;if(ii>=0)o.ind[ii]=(o.ind[ii]||0)+sp;m.set(id,o);}
+    return [...m.values()].map(o=>{const ii=Object.keys(o.ind).sort((x,y)=>o.ind[y]-o.ind[x])[0];const ind=ii!=null?d.indicators[ii]:null;const res=ind==='reach'?null:(o.results||null);
+      const r={id:o.id,spend:Math.round(o.spend*100)/100,impressions:o.impressions,reach:null,result_indicator:ind,results:res,cost_per_result:res?o.spend/res:null};
+      if(camp)Object.assign(r,{clicks:o.clicks,link_clicks:o.link_clicks,ctr:o.impressions?o.clicks/o.impressions*100:null,cpm:o.impressions?o.spend/o.impressions*1000:null});return withMeta(level,r);});};
+  document.getElementById('rnote').textContent='კალენდრით არჩეულ თარიღებზე მოცვა და სიხშირე არ ითვლება (იხ. ქვემოთ „როგორ არის დათვლილი“).';
+  render({since:a,until:b,custom:true,campaigns:agg('campaigns',d.campaigns,true),adsets:agg('adsets',d.adsets),ads:agg('ads',d.ads)});
+}
 
 function render(D){
-  document.getElementById('period').textContent=dmy(D.period.since)+' – '+dmy(D.period.until);
-  const u=String(D.updated_at||'');document.getElementById('updated').textContent=u.length>=16?dmy(u.slice(0,10))+', '+u.slice(11,16)+' (თბილისის დროით)':u;
-  const thumbs=D.thumbs||{};
+  document.getElementById('period').textContent=dmy(D.since)+' – '+dmy(D.until);
+  for(const b of document.querySelectorAll('.pre'))b.classList.toggle('on',b.dataset.k===cur);
+  const thumbs=DATA.thumbs||{};
   const projOf=c=>c.account===ACC_J?'jikia':c.account===ACC_V?'varketili':(VNAME.test(c.name)?'varketili':'jikia');
   const camps=D.campaigns.filter(c=>c.spend>0).map(c=>Object.assign({},c,{project:projOf(c),is_msg:c.result_indicator===MSG,result_label:lab(c.result_indicator),frequency:c.reach?c.impressions/c.reach:null})).sort((a,b)=>b.spend-a.spend);
   const cmap=new Map(camps.map(c=>[c.id,c]));
@@ -129,11 +179,11 @@ function render(D){
   for(const key of ['jikia','varketili']){
     const rows=camps.filter(r=>r.project===key),msg=rows.filter(r=>r.is_msg);
     const sum=(f,rs=rows)=>rs.reduce((s,r)=>s+(Number(r[f])||0),0);
-    const imp=sum('impressions'),cl=sum('clicks'),reach=sum('reach'),spend=sum('spend'),conv=sum('results',msg),ms=sum('spend',msg);
+    const imp=sum('impressions'),cl=sum('clicks'),reach=D.custom?null:sum('reach'),spend=sum('spend'),conv=sum('results',msg),ms=sum('spend',msg);
     K[key]={spend,impressions:imp,reach,link_clicks:sum('link_clicks'),frequency:reach?imp/reach:null,ctr:imp?cl/imp*100:null,cpm:imp?spend/imp*1000:null,conversations:conv,msg_spend:ms,cost_per_conv:conv?ms/conv:null,campaigns:rows.length,active:rows.filter(r=>r.status==='ACTIVE').length};
   }
   // hero
-  const sms=document.getElementById('sms');
+  const sms=document.getElementById('sms');sms.replaceChildren();
   for(const key of ['jikia','varketili']){const k=K[key];const b=el('div','smsbox');b.append(el('span','p',PROJ[key]));const n=el('span');n.append(el('span','big num',fi(k.conversations)),' ',el('span','u','სმს (დაწყებული მიმოწერა)'));b.append(n);const r=el('div','row num');r.innerHTML='';[['ფასი 1 სმს-ზე',fm(k.cost_per_conv)],['სმს კამპანიებზე დაიხარჯა',fm(k.msg_spend)],['პროექტის მთლიანი ხარჯი',fm(k.spend)]].forEach(([l,v])=>{const s=el('span',null,l+': ');s.append(el('b',null,v));r.append(s);});b.append(r);sms.append(b);}
   const j=K.jikia,v=K.varketili;
   let cheaper='—';if(j.cost_per_conv!=null&&v.cost_per_conv!=null)cheaper=j.cost_per_conv<v.cost_per_conv?'ჯიქიაზე':j.cost_per_conv>v.cost_per_conv?'ვარკეთილზე':'ორივეზე თანაბრად';
@@ -146,7 +196,7 @@ function render(D){
     const ph=el('div','ph');ph.append(el('h2',null,PROJ[key]),el('span','tag',TAGS[key]));sec.append(ph);
     sec.append(el('h3',null,'ჯამური მაჩვენებლები · პერიოდში'));
     const cards=el('div','cards');
-    [[1,'სმს (დაწყებული მიმოწერა)',fi(k.conversations),'მესიჯის კამპანიების ჯამი'],[1,'ფასი 1 სმს-ზე',fm(k.cost_per_conv),'მესიჯის კამპანიების ხარჯი ÷ სმს'],[1,'დახარჯული თანხა',fm(k.spend),'მათ შორის სმს კამპანიებზე '+fm(k.msg_spend)],[0,'ჩვენებები',fi(k.impressions),'CPM '+fm(k.cpm)],[0,'მოცვა (კამპანიების ჯამი)',fi(k.reach),'ერთი ადამიანი შეიძლება რამდენიმე კამპანიაში ჩაითვალოს'],[0,'საშუალო სიხშირე',f2(k.frequency),'ჩვენებები ÷ მოცვის ჯამი'],[0,'ლინკზე დაკლიკება',fi(k.link_clicks),'CTR (ყველა კლიკი) '+pct(k.ctr)],[0,'კამპანიები ხარჯით',fi(k.campaigns),'აქტიური ახლა: '+k.active]].forEach(([h,l,val,f])=>{const c=el('div','card'+(h?' hero':''));c.append(el('span','l',l),el('span','v num',val),el('span','f num',f));cards.append(c);});
+    [[1,'სმს (დაწყებული მიმოწერა)',fi(k.conversations),'მესიჯის კამპანიების ჯამი'],[1,'ფასი 1 სმს-ზე',fm(k.cost_per_conv),'მესიჯის კამპანიების ხარჯი ÷ სმს'],[1,'დახარჯული თანხა',fm(k.spend),'მათ შორის სმს კამპანიებზე '+fm(k.msg_spend)],[0,'ჩვენებები',fi(k.impressions),'CPM '+fm(k.cpm)],[0,'მოცვა (კამპანიების ჯამი)',fi(k.reach),D.custom?'კალენდრით არჩეულ თარიღებზე არ ითვლება':'ერთი ადამიანი შეიძლება რამდენიმე კამპანიაში ჩაითვალოს'],[0,'საშუალო სიხშირე',f2(k.frequency),'ჩვენებები ÷ მოცვის ჯამი'],[0,'ლინკზე დაკლიკება',fi(k.link_clicks),'CTR (ყველა კლიკი) '+pct(k.ctr)],[0,'კამპანიები ხარჯით',fi(k.campaigns),'აქტიური ახლა: '+k.active]].forEach(([h,l,val,f])=>{const c=el('div','card'+(h?' hero':''));c.append(el('span','l',l),el('span','v num',val),el('span','f num',f));cards.append(c);});
     sec.append(cards);
     // result totals
     sec.append(el('p','note','შედეგები მიზნის მიხედვით — თითო ტიპი ცალკე ჯამდება:'));
