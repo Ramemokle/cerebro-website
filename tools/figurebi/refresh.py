@@ -28,24 +28,61 @@ class MetaError(Exception):
     pass
 
 
+RATE_CODES = {4, 17, 32, 613, 80000, 80003, 80004, 80014}
+
+
+def usage_pause(headers):
+    """Slow down before Meta's hourly app/business limits are hit (X-Business-Use-Case-Usage / X-App-Usage)."""
+    worst = 0
+    for h in ('X-Business-Use-Case-Usage', 'X-App-Usage', 'X-Ad-Account-Usage'):
+        raw = headers.get(h)
+        if not raw:
+            continue
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            continue
+        items = [v for vs in data.values() for v in vs] if h == 'X-Business-Use-Case-Usage' else [data]
+        for it in items:
+            if isinstance(it, dict):
+                worst = max([worst] + [num(it.get(k)) or 0 for k in ('call_count', 'total_cputime', 'total_time', 'acc_id_util_pct')])
+                wait = num(it.get('estimated_time_to_regain_access')) or 0
+                if wait:
+                    print(f'Meta asks to wait {wait:.0f} min'); time.sleep(min(wait, 30) * 60)
+    if worst >= 90:
+        print(f'API usage at {worst:.0f}%, pausing 5 min'); time.sleep(300)
+    elif worst >= 75:
+        time.sleep(20)
+
+
 def get(path, params):
     params = dict(params, access_token=TOKEN)
     url = f'{GRAPH}/{path}?' + urllib.parse.urlencode(params)
     out = []
     while url:
-        for attempt in range(5):
+        for attempt in range(8):
             try:
-                with urllib.request.urlopen(url, timeout=90) as r:
+                with urllib.request.urlopen(url, timeout=120) as r:
                     data = json.load(r)
+                    usage_pause(r.headers)
                 break
             except urllib.error.HTTPError as e:
                 body = e.read().decode('utf-8', 'replace')
-                too_much = 'reduce the amount of data' in body
-                if too_much or attempt == 4 or e.code not in (429, 500, 502, 503):
+                try:
+                    code = json.loads(body).get('error', {}).get('code')
+                except ValueError:
+                    code = None
+                if 'reduce the amount of data' in body:
+                    raise MetaError(f'Meta API error {e.code} on {path}: {body[:500]}')
+                if code in RATE_CODES and attempt < 7:
+                    print(f'rate limit (code {code}) on {path}, waiting {5 * (attempt + 1)} min')
+                    time.sleep(300 * (attempt + 1))
+                    continue
+                if attempt >= 4 or e.code not in (429, 500, 502, 503):
                     raise MetaError(f'Meta API error {e.code} on {path}: {body[:500]}')
                 time.sleep(10 * (attempt + 1))
             except urllib.error.URLError:
-                if attempt == 4:
+                if attempt >= 4:
                     raise
                 time.sleep(10 * (attempt + 1))
         out.extend(data.get('data', []))
@@ -189,13 +226,20 @@ def months(start, end):
 hist_start = datetime.fromisoformat(presets['maximum']['since'] or presets['last_30d']['since']).date()
 today = datetime.now(TBS).date()
 raw = {'campaigns': [], 'adsets': [], 'ads': []}
-for acct in ACCOUNTS:
-    for level, key in LEVELS:
-        for a, b in months(hist_start, today):
-            for r in daily_rows(acct, level, a, b):
-                if (num(r.get('spend')) or 0) > 0 and r.get('date_start'):
-                    raw[key].append(r)
-    print('daily rows so far', acct, {k: len(v) for k, v in raw.items()})
+daily_ok = True
+try:
+    for acct in ACCOUNTS:
+        for level, key in LEVELS:
+            for a, b in months(hist_start, today):
+                for r in daily_rows(acct, level, a, b):
+                    if (num(r.get('spend')) or 0) > 0 and r.get('date_start'):
+                        raw[key].append(r)
+        print('daily rows so far', acct, {k: len(v) for k, v in raw.items()})
+except MetaError as e:
+    # presets are already complete; publish them and leave custom ranges for the next run
+    print('daily history skipped:', e)
+    daily_ok = False
+    raw = {'campaigns': [], 'adsets': [], 'ads': []}
 all_days = sorted({r['date_start'] for k in raw for r in raw[k]})
 d0 = datetime.fromisoformat(all_days[0]).date() if all_days else datetime.now(TBS).date()
 d1 = datetime.fromisoformat(all_days[-1]).date() if all_days else d0
@@ -216,6 +260,8 @@ for level, key in LEVELS:
                            int(num(r.get('clicks')) or 0), int(num(r.get('inline_link_clicks')) or 0),
                            indicators.index(ind) if ind else -1, val or 0])
 print('daily', daily['since'], daily['until'], len(daily['campaigns']), len(daily['adsets']), len(daily['ads']))
+if not daily_ok:
+    daily = None
 
 # keep only metadata for entities that appear in the data
 used = {k: set() for k in meta}
@@ -223,7 +269,7 @@ for p in presets.values():
     for k in used:
         used[k].update(r['id'] for r in p[k])
 for k in used:
-    used[k].update(r[0] for r in daily[k])
+    used[k].update(r[0] for r in (daily or {}).get(k, []))
 for k in meta:
     meta[k] = {i: m for i, m in meta[k].items() if i in used[k]}
 
