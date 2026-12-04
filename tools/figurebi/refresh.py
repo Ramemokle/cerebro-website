@@ -225,12 +225,31 @@ def months(start, end):
 
 hist_start = datetime.fromisoformat(presets['maximum']['since'] or presets['last_30d']['since']).date()
 today = datetime.now(TBS).date()
+# Incremental: keep the days already in data.json and re-fetch only the last 28 days
+# (Meta keeps adjusting recent days for late attribution). The first run loads everything.
+kept = {'campaigns': [], 'adsets': [], 'ads': []}
+fetch_from = hist_start
+try:
+    with open(OUT, encoding='utf-8') as f:
+        prev = json.load(f).get('daily') or {}
+    if prev.get('days') and prev.get('since') == hist_start.isoformat():
+        cut = max(hist_start, datetime.fromisoformat(prev['until']).date() - timedelta(days=28))
+        pdays, pind = prev['days'], prev.get('indicators', [])
+        for key in kept:
+            for row in prev.get(key, []):
+                day = pdays[row[1]]
+                if day < cut.isoformat():
+                    kept[key].append((row, day, pind[row[6]] if row[6] >= 0 else None))
+        fetch_from = cut
+        print('incremental daily from', cut, {k: len(v) for k, v in kept.items()})
+except (OSError, ValueError, KeyError, IndexError) as e:
+    print('full daily history load:', e)
 raw = {'campaigns': [], 'adsets': [], 'ads': []}
 daily_ok = True
 try:
     for acct in ACCOUNTS:
         for level, key in LEVELS:
-            for a, b in months(hist_start, today):
+            for a, b in months(fetch_from, today):
                 for r in daily_rows(acct, level, a, b):
                     if (num(r.get('spend')) or 0) > 0 and r.get('date_start'):
                         raw[key].append(r)
@@ -240,7 +259,8 @@ except MetaError as e:
     print('daily history skipped:', e)
     daily_ok = False
     raw = {'campaigns': [], 'adsets': [], 'ads': []}
-all_days = sorted({r['date_start'] for k in raw for r in raw[k]})
+    kept = {'campaigns': [], 'adsets': [], 'ads': []}
+all_days = sorted({r['date_start'] for k in raw for r in raw[k]} | {d for k in kept for _, d, _ in kept[k]})
 d0 = datetime.fromisoformat(all_days[0]).date() if all_days else datetime.now(TBS).date()
 d1 = datetime.fromisoformat(all_days[-1]).date() if all_days else d0
 days = [(d0 + timedelta(days=i)).isoformat() for i in range((d1 - d0).days + 1)]
@@ -250,6 +270,10 @@ daily = {'since': days[0], 'until': days[-1], 'days': days, 'indicators': indica
          'cols': ['id', 'day', 'spend', 'impressions', 'clicks', 'link_clicks', 'indicator', 'results'],
          'campaigns': [], 'adsets': [], 'ads': []}
 for level, key in LEVELS:
+    for row, day, ind in kept[key]:
+        if ind and ind not in indicators:
+            indicators.append(ind)
+        daily[key].append([row[0], day_ix[day]] + row[2:6] + [indicators.index(ind) if ind else -1, row[7]])
     for r in raw[key]:
         ind, val = objective_result(r, objective_of(r))
         if ind == 'reach':
