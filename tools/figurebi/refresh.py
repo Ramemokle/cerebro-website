@@ -125,7 +125,12 @@ def objective_of(r):
 
 
 LEVELS = (('campaign', 'campaigns'), ('adset', 'adsets'), ('ad', 'ads'))
-INS = 'campaign_id,spend,impressions,reach,clicks,inline_link_clicks,ctr,cpm,actions'
+INS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpm,actions'
+
+
+def fields(level, rest):
+    # campaign_id is needed for the objective; at campaign level it is already the id field
+    return f'{level}_id,' + ('' if level == 'campaign' else 'campaign_id,') + rest
 
 
 def row_from(level, r, acct):
@@ -146,7 +151,7 @@ for preset in PRESETS:
     p = {'campaigns': [], 'adsets': [], 'ads': [], 'since': None, 'until': None}
     for acct in ACCOUNTS:
         for level, key in LEVELS:
-            for r in get(f'act_{acct}/insights', {'level': level, 'date_preset': preset, 'fields': f'{level}_id,{INS}', 'limit': 500}):
+            for r in get(f'act_{acct}/insights', {'level': level, 'date_preset': preset, 'fields': fields(level, INS), 'limit': 500}):
                 if (num(r.get('spend')) or 0) <= 0:
                     continue
                 p['since'], p['until'] = r.get('date_start', p['since']), r.get('date_stop', p['until'])
@@ -165,7 +170,7 @@ def daily_rows(acct, level, since, until):
     try:
         return get(f'act_{acct}/insights', {'level': level, 'time_increment': 1,
                                              'time_range': json.dumps({'since': since.isoformat(), 'until': until.isoformat()}),
-                                             'fields': f'{level}_id,campaign_id,spend,impressions,clicks,inline_link_clicks,actions', 'limit': 500})
+                                             'fields': fields(level, 'spend,impressions,clicks,inline_link_clicks,actions'), 'limit': 500})
     except MetaError as e:
         if 'reduce the amount of data' not in str(e) or since >= until:
             raise
