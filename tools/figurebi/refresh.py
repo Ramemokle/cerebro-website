@@ -22,6 +22,9 @@ TOKEN = os.environ.get('META_TOKEN', '').strip()
 if not TOKEN:
     sys.exit('META_TOKEN is not set')
 TBS = timezone(timedelta(hours=4))
+STARTED = time.time()
+DAILY_BUDGET_SEC = 3 * 3600      # stop the daily history after this and publish the presets anyway
+AD_DAILY_DAYS = 180              # ad-level daily rows only for the last ~6 months (campaign/ad set: whole history)
 
 
 class MetaError(Exception):
@@ -244,12 +247,17 @@ try:
         print('incremental daily from', cut, {k: len(v) for k, v in kept.items()})
 except (OSError, ValueError, KeyError, IndexError) as e:
     print('full daily history load:', e)
+ads_since = max(hist_start, today - timedelta(days=AD_DAILY_DAYS))
+kept['ads'] = [k for k in kept['ads'] if k[1] >= ads_since.isoformat()]
 raw = {'campaigns': [], 'adsets': [], 'ads': []}
 daily_ok = True
 try:
     for acct in ACCOUNTS:
         for level, key in LEVELS:
-            for a, b in months(fetch_from, today):
+            start = max(fetch_from, ads_since) if level == 'ad' else fetch_from
+            for a, b in months(start, today):
+                if time.time() - STARTED > DAILY_BUDGET_SEC:
+                    raise MetaError('time budget for the daily history used up')
                 for r in daily_rows(acct, level, a, b):
                     if (num(r.get('spend')) or 0) > 0 and r.get('date_start'):
                         raw[key].append(r)
@@ -266,7 +274,7 @@ d1 = datetime.fromisoformat(all_days[-1]).date() if all_days else d0
 days = [(d0 + timedelta(days=i)).isoformat() for i in range((d1 - d0).days + 1)]
 day_ix = {d: i for i, d in enumerate(days)}
 indicators = []
-daily = {'since': days[0], 'until': days[-1], 'days': days, 'indicators': indicators,
+daily = {'since': days[0], 'until': days[-1], 'ads_since': ads_since.isoformat(), 'days': days, 'indicators': indicators,
          'cols': ['id', 'day', 'spend', 'impressions', 'clicks', 'link_clicks', 'indicator', 'results'],
          'campaigns': [], 'adsets': [], 'ads': []}
 for level, key in LEVELS:

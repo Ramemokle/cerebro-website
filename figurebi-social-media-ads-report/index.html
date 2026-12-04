@@ -171,7 +171,7 @@ function showCustom(a,b){
     return [...m.values()].map(o=>{const ii=Object.keys(o.ind).sort((x,y)=>o.ind[y]-o.ind[x])[0];const ind=ii!=null?d.indicators[ii]:null;const res=ind==='reach'?null:(o.results||null);
       const r={id:o.id,spend:Math.round(o.spend*100)/100,impressions:o.impressions,reach:null,result_indicator:ind,results:res,cost_per_result:res?o.spend/res:null};
       if(camp)Object.assign(r,{clicks:o.clicks,link_clicks:o.link_clicks,ctr:o.impressions?o.clicks/o.impressions*100:null,cpm:o.impressions?o.spend/o.impressions*1000:null});return withMeta(level,r);});};
-  document.getElementById('rnote').textContent='კალენდრით არჩეულ თარიღებზე მოცვა და სიხშირე არ ითვლება (იხ. ქვემოთ „როგორ არის დათვლილი“).';
+  document.getElementById('rnote').textContent='კალენდრით არჩეულ თარიღებზე მოცვა და სიხშირე არ ითვლება (იხ. ქვემოთ „როგორ არის დათვლილი“).'+(d.ads_since&&a<d.ads_since?' რეკლამების ჩანართში დღიური მონაცემი ჩანს '+dmy(d.ads_since)+'-დან; კამპანიები და ჯგუფები — მთელი პერიოდით.':'');
   render({since:a,until:b,custom:true,campaigns:agg('campaigns',d.campaigns,true),adsets:agg('adsets',d.adsets),ads:agg('ads',d.ads)});
 }
 
