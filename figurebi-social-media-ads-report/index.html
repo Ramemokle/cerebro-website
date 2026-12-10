@@ -8,264 +8,947 @@
 <meta name="referrer" content="no-referrer">
 <title>ფიგურები — Meta რეკლამის ანგარიში</title>
 <link rel="icon" href="/assets/cerebro-mark.svg" type="image/svg+xml">
+<style>:root{--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Georgian",sans-serif;--font-anthropic-serif:Georgia,"Noto Serif Georgian",serif;
+--color-bg:#faf9f7;--color-fg:#1f1e1c;--color-fg-muted:#6b6a66;--color-border-line:#e5e3de;--color-panel:#ffffff;--color-panel-2:#f3f1ec;--color-ok:#15803d;
+--cds-border:#e5e3de;--cds-chart-muted:#b8b5ae;--cds-chart-reference:#c2410c;--cds-font-size-body:15px;--cds-font-size-caption:12.5px;--cds-font-size-heading:16px;--cds-font-size-title:24px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:32px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-radius:8px;--cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);--cds-surface-popover:#fff;--cds-text-secondary:#57534e}
+@media (prefers-color-scheme: dark){:root{--color-bg:#1c1b19;--color-fg:#f2f0eb;--color-fg-muted:#a8a59e;--color-border-line:#3a3834;--color-panel:#262522;--color-panel-2:#2f2d29;--color-ok:#4ade80;--cds-border:#3a3834;--cds-chart-muted:#6b6862;--cds-chart-reference:#fb923c;--cds-surface-popover:#2f2d29;--cds-text-secondary:#c9c6bf}}
+body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+.dash-skeleton{opacity:.4}
+</style>
 <style>
-:root{--bg:#0b0b10;--panel:#14141c;--panel2:#1b1b25;--line:#2a2a37;--fg:#ececf3;--muted:#9a9aae;--brand:#6A3DFF;--brand2:#A68BFF;--ok:#36c275;--other:#4a4a5c;--r:12px}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans Georgian",Roboto,sans-serif}
-.wrap{max-width:1200px;margin:0 auto;padding:28px 18px 60px;display:flex;flex-direction:column;gap:34px}
-h1{font-size:28px;font-weight:600;margin:0}
-h2{font-size:24px;font-weight:600;margin:0}
-h3{font-size:16px;font-weight:600;margin:0 0 8px}
-.sub,.note,.tag{color:var(--muted);font-size:13px}
-.sub{margin:6px 0 0}.note{margin:0 0 10px}
-.brandline{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin-bottom:18px}
-.brand{display:inline-flex;position:relative;isolation:isolate}
-.brand img{height:44px;width:auto;display:block;animation:logo-in .9s cubic-bezier(.2,.7,.2,1) both;transition:transform .35s ease,filter .35s ease}
-.brand:hover img{transform:translateY(-1px) scale(1.03);filter:drop-shadow(0 0 10px rgba(76,87,240,.6))}
+.fg-page { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.fg-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.fg-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+.fg-takeaway { font-size: var(--cds-font-size-body); line-height: 1.6; margin: var(--cds-gap-md) 0 0; max-width: 70ch; }
+.fg-takeaway b { font-variant-numeric: tabular-nums; }
+.fg-project { display: flex; flex-direction: column; gap: var(--cds-gap-lg); padding-top: var(--cds-pad-lg); border-top: 1px solid var(--color-border-line); }
+.fg-project-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--cds-gap-sm) var(--cds-gap-md); }
+.fg-h2 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.fg-tag { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fg-h3 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.fg-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+.fg-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.fg-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.fg-card-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fg-card-value { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.fg-card-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.fg-card.fg-hero { border-color: var(--cds-chart-reference); }
+.fg-sms { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); margin-top: var(--cds-gap-lg); }
+.fg-sms-box { background: var(--color-panel); border: 2px solid var(--cds-chart-reference); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+.fg-sms-proj { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.fg-sms-num { font-family: var(--font-anthropic-serif); font-size: calc(var(--cds-font-size-title) * 2); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.fg-sms-unit { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); }
+.fg-sms-row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-lg); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.fg-sms-row b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.fg-totals-h { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.fg-rt { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+.fg-rt-card { border: 1px dashed var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md, 12px); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fg-rt-card.fg-rt-msg { border: 1px solid var(--cds-chart-reference); }
+.fg-rt-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fg-rt-val { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.fg-rt-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.fg-panel { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.fg-chart { position: relative; min-height: 160px; }
+.fg-chart svg text { font-family: var(--font-anthropic-sans); }
+.fg-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--cds-text-secondary); margin-bottom: var(--cds-gap-sm); }
+.fg-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.fg-sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.fg-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); max-width: 280px; z-index: 5; line-height: 1.5; }
+.fg-tip b { font-weight: var(--cds-font-weight-medium); }
+.fg-tip .fg-tip-row { color: var(--cds-text-secondary); font-variant-numeric: tabular-nums; }
+.fg-tablewrap { overflow-x: auto; }
+.fg-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.fg-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.fg-table td { padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.fg-table .fg-num { text-align: right; white-space: nowrap; }
+.fg-table td.fg-name { min-width: 200px; }
+.fg-pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); white-space: nowrap; border: 1px solid var(--color-border-line); }
+.fg-pill.fg-on { color: var(--color-ok); border-color: currentColor; }
+.fg-pill.fg-off { color: var(--color-fg-muted); }
+.fg-details { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.6; }
+.fg-details summary { cursor: pointer; color: var(--color-fg); }
+.fg-details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; }
+.fg-fail { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-md) 0; }
+.fg-toggle { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: var(--color-fg); }
+.fg-toggle:focus-visible { outline: 2px solid var(--cds-chart-reference); outline-offset: 2px; border-radius: 2px; }
+.fg-caret { display: inline-block; width: 1em; flex: none; color: var(--color-fg-muted); transition: transform .15s; }
+.fg-toggle[aria-expanded=true] .fg-caret { transform: rotate(90deg); }
+.fg-count { color: var(--color-fg-muted); white-space: nowrap; }
+.fg-camp-row td { font-weight: var(--cds-font-weight-medium); }
+.fg-set-row td { background: var(--color-panel-2, rgba(127,127,127,.04)); }
+.fg-set-name { padding-left: 1.4em; display: flex; }
+.fg-ad-row td { background: var(--color-panel-2, rgba(127,127,127,.09)); }
+.fg-ad-name { display: flex; align-items: center; gap: var(--cds-gap-sm); padding-left: 3.2em; min-width: 220px; }
+.fg-thumb { width: 48px; height: 48px; flex: none; border-radius: 4px; object-fit: cover; border: 1px solid var(--color-border-line); background: var(--color-panel); }
+.fg-thumb-camp { width: 40px; height: 40px; }
+.fg-level { font-size: 10px; color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: .04em; display: block; font-weight: 400; }
+.fg-thumb-empty { display: inline-flex; align-items: center; justify-content: center; color: var(--color-fg-muted); font-size: 10px; }
+.fg-range { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-md); margin-top: var(--cds-gap-md); }
+.fg-date-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fg-date { font: inherit; color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 4px 8px; }
+.fg-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.fg-preset { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: transparent; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.fg-preset.fg-active { border-color: var(--cds-chart-reference); background: var(--color-panel); font-weight: var(--cds-font-weight-medium); }
+.fg-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border-line); margin: calc(-1 * var(--cds-pad-lg)) calc(-1 * var(--cds-pad-lg)) var(--cds-gap-md); padding: var(--cds-pad-sm) var(--cds-pad-sm) 0; overflow-x: auto; }
+.fg-tab { font: inherit; display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid transparent; border-bottom: none; border-radius: var(--cds-radius) var(--cds-radius) 0 0; background: transparent; color: var(--color-fg); cursor: pointer; white-space: nowrap; font-weight: var(--cds-font-weight-medium); }
+.fg-tab-on { background: var(--color-bg, var(--color-panel)); border-color: var(--color-border-line); color: var(--cds-chart-reference, #1877f2); margin-bottom: -1px; }
+.fg-tab-ico { font-size: 12px; opacity: .8; }
+.fg-chk-col { width: 28px; }
+.fg-am-table td { vertical-align: middle; }
+.fg-am-table input[type=checkbox] { width: 16px; height: 16px; cursor: pointer; }
+.fg-link { all: unset; cursor: pointer; color: var(--cds-chart-reference, #1877f2); }
+.fg-link:hover { text-decoration: underline; }
+.fg-link:focus-visible { outline: 2px solid var(--cds-chart-reference); outline-offset: 2px; }
+.fg-sub2 { display: block; font-size: 11px; color: var(--color-fg-muted); white-space: nowrap; }
+.fg-deliv { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.fg-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--color-fg-muted); opacity: .5; flex: none; }
+.fg-dot.fg-on { background: var(--color-ok, #31a24c); opacity: 1; }
+.fg-am-name { display: flex; align-items: center; gap: var(--cds-gap-sm); min-width: 220px; }
+.fg-selbar { font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; }
+.fg-chip { all: unset; cursor: pointer; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; }
+.fg-cvtabs { margin-bottom: var(--cds-gap-sm); }
+.fg-bf-legend { display: flex; flex-wrap: wrap; gap: 6px var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--cds-text-secondary); margin: 0 0 var(--cds-gap-md); }
+.fg-bf-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.fg-bf { display: flex; flex-direction: column; }
+.fg-bf-head, .fg-bf-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(130px, 1.1fr) minmax(0, 1fr); grid-template-areas: "l n r"; column-gap: var(--cds-gap-md); align-items: center; }
+.fg-bf-head { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding-bottom: 6px; border-bottom: 1px solid var(--color-border-line); }
+.fg-bf-head .fg-bf-hl { grid-area: l; text-align: right; }
+.fg-bf-head .fg-bf-hn { grid-area: n; text-align: center; }
+.fg-bf-head .fg-bf-hr { grid-area: r; }
+.fg-bf-row { padding: 7px 0; border-bottom: 1px solid var(--color-border-line); }
+.fg-bf-row:last-child { border-bottom: none; }
+.fg-bf-l { grid-area: l; display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; min-width: 0; }
+.fg-bf-r { grid-area: r; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.fg-bf-n { grid-area: n; text-align: center; font-size: var(--cds-font-size-caption); min-width: 0; line-height: 1.3; }
+.fg-bf-n span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fg-bf-n .fg-sub2 { white-space: nowrap; }
+.fg-bf-bar { height: 20px; border-radius: 3px; flex: none; min-width: 3px; }
+.fg-bf-val { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: var(--cds-font-size-caption); line-height: 1.2; }
+.fg-bf-l .fg-bf-val { text-align: right; }
+.fg-bf-r .fg-bf-val { white-space: normal; min-width: 0; }
+.fg-bf-val small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 11px; }
+.fg-best { display: flex; flex-direction: column; }
+.fg-best-row { display: grid; grid-template-columns: 26px 48px minmax(0, 1.2fr) minmax(0, 1fr); column-gap: var(--cds-gap-md); align-items: center; padding: 8px 0; border-bottom: 1px solid var(--color-border-line); }
+.fg-best-row:last-child { border-bottom: none; }
+.fg-best-rank { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); color: var(--color-fg-muted); text-align: center; font-variant-numeric: tabular-nums; }
+.fg-best-name { font-size: var(--cds-font-size-caption); min-width: 0; }
+.fg-best-name > span:first-child { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fg-best-name .fg-sub2 { overflow: hidden; text-overflow: ellipsis; }
+.fg-best-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fg-best-bar i { display: block; height: 22px; border-radius: 3px; flex: none; min-width: 3px; }
+.fg-best-num { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fg-best-num small { font-family: var(--font-anthropic-sans); font-size: 11px; color: var(--color-fg-muted); margin-left: 4px; }
+@media (max-width: 620px) {
+  .fg-bf-head, .fg-bf-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "n n" "l r"; row-gap: 4px; }
+  .fg-bf-head .fg-bf-hn { display: none; }
+  .fg-bf-n { text-align: left; }
+  .fg-bf-r .fg-bf-bar { max-width: 32%; } .fg-bf-l .fg-bf-bar { max-width: 50%; }
+  .fg-best-row { grid-template-columns: 22px 44px minmax(0, 1fr); grid-template-areas: "k t n" "k t b"; row-gap: 4px; }
+  .fg-best-rank { grid-area: k; } .fg-best-row .fg-thumb { grid-area: t; } .fg-best-name { grid-area: n; } .fg-best-bar { grid-area: b; }
+}
+[data-dash-source-state=refreshing] { opacity: .5; }
+
+.fg-brandline{display:flex;align-items:center;gap:12px;color:var(--color-fg-muted);font-size:14px;margin-bottom:18px}
+.fg-brand{display:inline-flex;position:relative;isolation:isolate}
+.fg-brand img{height:44px;width:auto;display:block;animation:logo-in .9s cubic-bezier(.2,.7,.2,1) both;transition:transform .35s ease,filter .35s ease}
+.fg-brand:hover img{transform:translateY(-1px) scale(1.03);filter:drop-shadow(0 0 10px rgba(76,87,240,.5))}
 @keyframes logo-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.brand img{animation:none}}
-@media (max-width:600px){.brand img{height:36px}}
+@media (prefers-reduced-motion:reduce){.fg-brand img{animation:none}}
+@media (max-width:600px){.fg-brand img{height:36px}}
+.fg-range-note{font-size:12.5px;color:var(--color-fg-muted);width:100%}
+.fg-preset:disabled{opacity:.4;cursor:default}
+.fg-date{color-scheme:light dark}
+.fg-page{max-width:1200px;margin:0 auto}
 /* funnel stream behind the page, same as cerebro.ge home */
 .net-page{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.wrap{position:relative;z-index:1}
-.num{font-variant-numeric:tabular-nums}
-.sms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:20px}
-.smsbox{background:var(--panel);border:2px solid var(--brand);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:6px}
-.smsbox .p{font-weight:600}
-.smsbox .big{font-size:44px;line-height:1.05;font-weight:600}
-.smsbox .u{color:var(--muted)}
-.row{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted)}
-.row b{color:var(--fg);font-weight:600}
-.take{margin:16px 0 0;max-width:75ch;line-height:1.7}
-.proj{display:flex;flex-direction:column;gap:18px;padding-top:26px;border-top:1px solid var(--line)}
-.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.card.hero{border-color:var(--brand)}
-.card .l{font-size:13px;color:var(--muted)}
-.card .v{font-size:24px;font-weight:600;line-height:1.2}
-.card .f{font-size:12px;color:var(--muted)}
-.rt{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.rtc{border:1px dashed var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:2px}
-.rtc.msg{border:1px solid var(--brand)}
-.rtc .v{font-size:22px;font-weight:600}
-.rtc .f,.rtc .l{font-size:12px;color:var(--muted)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-bottom:10px}
-.sw{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:6px;vertical-align:middle}
-.bar{margin:0 0 12px;cursor:default;position:relative}
-.bar .n{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .t{display:flex;align-items:center;gap:8px}
-.bar .b{height:16px;border-radius:3px;min-width:2px}
-.bar .e{font-size:12px;color:var(--muted);white-space:nowrap}
-.tip{position:fixed;pointer-events:none;background:#20202c;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;max-width:290px;z-index:20;line-height:1.5;box-shadow:0 6px 24px rgba(0,0,0,.4)}
-.tip div{color:var(--muted)}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-18px -18px 14px;padding:8px 8px 0;overflow-x:auto}
-.tab{font:inherit;padding:10px 16px;border:1px solid transparent;border-bottom:none;border-radius:10px 10px 0 0;background:none;color:var(--fg);cursor:pointer;white-space:nowrap;font-weight:600}
-.tab.on{background:var(--bg);border-color:var(--line);color:var(--brand2);margin-bottom:-1px}
-.tw{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;font-weight:600;color:var(--muted);padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
-.r{text-align:right;white-space:nowrap}
-.s2{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
-.nm{display:flex;align-items:center;gap:10px;min-width:220px}
-.th{width:44px;height:44px;flex:none;border-radius:6px;object-fit:cover;border:1px solid var(--line);background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;color:var(--muted);font-size:10px}
-.lnk{all:unset;cursor:pointer;color:var(--brand2)}.lnk:hover{text-decoration:underline}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:.5;display:inline-block;margin-right:6px}
-.dot.on{background:var(--ok);opacity:1}
-input[type=checkbox]{width:16px;height:16px;cursor:pointer;accent-color:var(--brand)}
-.chip{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin-left:8px}
-
-.range{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px}
-.range label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
-.range input[type=date]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;color-scheme:dark}
-.range input[disabled]{opacity:.45}
-.presets{display:flex;flex-wrap:wrap;gap:6px}
-.pre{font:inherit;font-size:13px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
-.pre.on{border-color:var(--brand);background:var(--panel);font-weight:600}
-.pre[disabled]{opacity:.4;cursor:not-allowed}
-.rnote{font-size:12px;color:var(--muted);width:100%}
-details{font-size:13px;color:var(--muted);line-height:1.6}
-summary{cursor:pointer;color:var(--fg)}
-.err{padding:30px;color:var(--muted)}
-@media (max-width:600px){.smsbox .big{font-size:36px}h1{font-size:22px}}
+.fg-page{position:relative;z-index:1}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>// Site runtime for the Figurebi report: same `dash` interface as the Claude dashboard,
+// fed by data.json (refreshed daily from Meta by tools/figurebi/refresh.py).
+(function(){
+  const ACCT = {jikia: '993041865330796', varketili: '378424101570754', mixed: '365413213009858'};
+  let DATA = null, params = {since: null, until: null};
+  const store = {}; const calcs = []; const draws = {}; const cbs = [];
+  const render = (name) => { const fn = draws[name]; if (!fn) return; document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => { try { fn(el); } catch (e) { console.error(name, e); } }); };
+  const renderAll = () => { Object.keys(draws).forEach(render); cbs.forEach((cb) => { try { cb(); } catch (e) {} }); };
+
+  const presetFor = (p) => DATA && Object.keys(DATA.presets).find((k) => DATA.presets[k].since === p.since && DATA.presets[k].until === p.until);
+  const withMeta = (level, r) => Object.assign({}, DATA.meta[level][r.id] || {}, r);
+
+  // custom range: sum the daily rows [id, day, spend, impressions, clicks, link_clicks, indicator, results]
+  const fromDaily = (level, a, b) => {
+    const d = DATA.daily; const i0 = d.days.indexOf(a), i1 = d.days.indexOf(b); const m = new Map();
+    for (const [id, day, sp, im, cl, lc, ii, rv] of d[level]) {
+      if (day < i0 || day > i1) continue;
+      const o = m.get(id) || {id, spend: 0, impressions: 0, clicks: 0, link_clicks: 0, results: 0, ind: {}};
+      o.spend += sp; o.impressions += im; o.clicks += cl; o.link_clicks += lc; o.results += rv;
+      if (ii >= 0) o.ind[ii] = (o.ind[ii] || 0) + sp;
+      m.set(id, o);
+    }
+    return [...m.values()].map((o) => {
+      const ii = Object.keys(o.ind).sort((x, y) => o.ind[y] - o.ind[x])[0];
+      const ind = ii != null ? d.indicators[ii] : null;
+      const res = ind === 'reach' ? null : (o.results || null);
+      const r = {id: o.id, spend: Math.round(o.spend * 100) / 100, impressions: o.impressions, reach: null, clicks: o.clicks, link_clicks: o.link_clicks,
+        ctr: o.impressions ? o.clicks / o.impressions * 100 : null, cpm: o.impressions ? o.spend / o.impressions * 1000 : null,
+        result_indicator: ind, results: res, cost_per_result: res ? o.spend / res : null};
+      return withMeta(level, r);
+    });
+  };
+
+  const compute = () => {
+    const k = presetFor(params);
+    const rows = (level) => k ? DATA.presets[k][level].map((r) => withMeta(level, r)) : fromDaily(level, params.since, params.until);
+    const byAcct = {campaigns: rows('campaigns'), adsets: rows('adsets'), ads: rows('ads')};
+    for (const [proj, acct] of Object.entries(ACCT)) {
+      store[proj + '_acct'] = {status: 'ok', data: byAcct.campaigns.filter((r) => r.account === acct)};
+      store[proj + '_adsets'] = {status: 'ok', data: byAcct.adsets.filter((r) => r.account === acct)};
+      store[proj + '_ads'] = {status: 'ok', data: byAcct.ads.filter((r) => r.account === acct)};
+    }
+    for (const [id, spec] of calcs) {
+      const ins = spec.inputs.map((i) => store[i]);
+      if (ins.some((x) => !x || x.status !== 'ok')) { store[id] = {status: 'error'}; continue; }
+      try { store[id] = {status: 'ok', data: spec.fn(...ins.map((x) => x.data))}; } catch (e) { console.error(id, e); store[id] = {status: 'error'}; }
+    }
+    window.fgCustom = !k;
+  };
+
+  window.dash = {
+    colors: ['#c2410c', '#64748b', '#0f766e', '#7c3aed', '#b45309', '#0369a1'],
+    params: () => ({...params}),
+    setParams: (p) => {
+      if (!DATA) return; params = {...params, ...p};
+      const d = DATA.daily;
+      if (!presetFor(params) && d && d.days && d.days.length) {
+        if (params.since < d.since) params.since = d.since; if (params.until > d.until) params.until = d.until;
+        if (params.since > d.until) params.since = d.until; if (params.until < d.since) params.until = d.since;
+      }
+      compute(); renderAll();
+    },
+    onData: (cb) => cbs.push(cb),
+    data: (name) => store[name] || {status: 'loading'},
+    loader: () => {},
+    calc: (id, spec) => calcs.push([id, spec]),
+    draw: (name, fn) => { if (fn) draws[name] = fn; else render(name); },
+    meta: () => DATA
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    renderAll();
+    fetch('data.json?v=' + Date.now()).then((r) => r.json()).then((D) => {
+      DATA = D;
+      const ids = {}; Object.keys(D.thumbs || {}).forEach((k) => { ids[k] = k; });
+      window.fgThumbs = {imgs: D.thumbs || {}, map: ids};
+      const p = D.presets.last_30d || D.presets[Object.keys(D.presets)[0]];
+      params = {since: p.since, until: p.until};
+      compute(); renderAll();
+    }).catch((e) => {
+      console.error(e);
+      document.querySelectorAll('[data-draw="am-rows"]').forEach((t) => { t.innerHTML = '<tr><td colspan="10" class="fg-fail">მონაცემები ვერ ჩაიტვირთა</td></tr>'; });
+    });
+  });
+})();
+</script>
 </head>
 <body>
 <canvas class="net-page" aria-hidden="true"></canvas>
-<div class="wrap" id="app">
-  <header>
-    <div class="brandline"><a class="brand" href="/" aria-label="Cerebro — მთავარი გვერდი"><img src="/assets/cerebro-logo-white-animated.svg" alt="Cerebro" width="1567" height="482"></a><span>· პარტნიორის ანგარიში</span></div>
-    <h1>ფიგურები — Meta რეკლამის ანგარიში</h1>
-    <p class="sub">პერიოდი: <b id="period">—</b> · სამი სარეკლამო ექაუნთი: Figurebi, Figurebi / Varketili, Figurebi 2 · თანხები USD-ში<br>განახლდა: <span id="updated">—</span></p>
-    <div class="range" id="range">
-      <label>დან <input type="date" id="dSince" aria-label="პერიოდის დასაწყისი"></label>
-      <label>მდე <input type="date" id="dUntil" aria-label="პერიოდის დასასრული"></label>
-      <div class="presets" id="presets"></div>
-      <span class="rnote" id="rnote"></span>
+
+<div class="fg-page" data-read lang="ka">
+  <header id="top">
+    <div class="fg-brandline"><a class="fg-brand" href="/" aria-label="Cerebro — მთავარი გვერდი"><picture><source srcset="/assets/cerebro-logo-white-animated.svg" media="(prefers-color-scheme: dark)"><img src="/assets/cerebro-logo-dark-animated.svg" alt="Cerebro" width="1567" height="482"></picture></a><span>· პარტნიორის ანგარიში</span></div>
+    <h1 class="fg-title">ფიგურები — Meta რეკლამის ანგარიში</h1>
+    <p class="fg-sub">პერიოდი: <span data-draw="period">—</span> · სამი სარეკლამო ექაუნთი: Figurebi, Figurebi / Varketili, Figurebi 2 · თანხები USD-ში</p>
+    <p class="fg-sub">განახლდა: <span id="fg-updated">—</span> (თბილისის დროით) · მონაცემები ყოველ დილით ახლდება Meta-დან</p>
+    <div class="fg-range" id="date-range" role="group" aria-label="პერიოდის არჩევა">
+      <label class="fg-date-label">დან <input type="date" class="fg-date" data-draw="date-since" aria-label="პერიოდის დასაწყისი"></label>
+      <label class="fg-date-label">მდე <input type="date" class="fg-date" data-draw="date-until" aria-label="პერიოდის დასასრული"></label>
+      <div class="fg-presets">
+        <button type="button" class="fg-preset" data-preset="7">7 დღე</button>
+        <button type="button" class="fg-preset" data-preset="14">14 დღე</button>
+        <button type="button" class="fg-preset" data-preset="30">30 დღე</button>
+        <button type="button" class="fg-preset" data-preset="month">ეს თვე</button>
+        <button type="button" class="fg-preset" data-preset="prev">წინა თვე</button>
+      </div>
+      <span class="fg-range-note" id="fg-range-note"></span>
     </div>
-    <div class="sms" id="sms"></div>
-    <p class="take" id="take"></p>
+    <div class="fg-sms" id="sms-hero"><div class="fg-sms-box" id="sms-jikia"><span class="fg-sms-proj">ჯიქია</span><span><span class="fg-sms-num" data-draw="kpi" data-source="kpi" data-field="conversations" data-where="key=jikia">—</span> <span class="fg-sms-unit">სმს (დაწყებული მიმოწერა)</span></span><div class="fg-sms-row"><span>ფასი 1 სმს-ზე: <b data-draw="kpi" data-source="kpi" data-field="cost_per_conv" data-where="key=jikia">—</b></span><span>სმს კამპანიებზე დაიხარჯა: <b data-draw="kpi" data-source="kpi" data-field="msg_spend" data-where="key=jikia">—</b></span><span>პროექტის მთლიანი ხარჯი: <b data-draw="kpi" data-source="kpi" data-field="spend" data-where="key=jikia">—</b></span></div></div><div class="fg-sms-box" id="sms-varketili"><span class="fg-sms-proj">ვარკეთილი</span><span><span class="fg-sms-num" data-draw="kpi" data-source="kpi" data-field="conversations" data-where="key=varketili">—</span> <span class="fg-sms-unit">სმს (დაწყებული მიმოწერა)</span></span><div class="fg-sms-row"><span>ფასი 1 სმს-ზე: <b data-draw="kpi" data-source="kpi" data-field="cost_per_conv" data-where="key=varketili">—</b></span><span>სმს კამპანიებზე დაიხარჯა: <b data-draw="kpi" data-source="kpi" data-field="msg_spend" data-where="key=varketili">—</b></span><span>პროექტის მთლიანი ხარჯი: <b data-draw="kpi" data-source="kpi" data-field="spend" data-where="key=varketili">—</b></span></div></div></div>
+    <p class="fg-takeaway" id="takeaway">ჯიქიაზე დაიხარჯა <b data-draw="kpi" data-source="kpi" data-field="spend" data-where="key=jikia">—</b> და მიღებულია <b data-draw="kpi" data-source="kpi" data-field="conversations" data-where="key=jikia">—</b> მიმოწერა (<b data-draw="kpi" data-source="kpi" data-field="cost_per_conv" data-where="key=jikia">—</b> თითოზე). ვარკეთილზე დაიხარჯა <b data-draw="kpi" data-source="kpi" data-field="spend" data-where="key=varketili">—</b> და მიღებულია <b data-draw="kpi" data-source="kpi" data-field="conversations" data-where="key=varketili">—</b> მიმოწერა (<b data-draw="kpi" data-source="kpi" data-field="cost_per_conv" data-where="key=varketili">—</b> თითოზე). მიმოწერა უფრო იაფი ჯდება <b data-draw="cheaper" data-source="kpi">—</b>.</p>
   </header>
-  <div id="projects"><div class="err">იტვირთება…</div></div>
-  <details>
+
+  <section class="fg-project" id="jikia">
+    <div class="fg-project-head">
+      <h2 class="fg-h2">ჯიქია</h2>
+      <span class="fg-tag">Figurebi ექაუნთი + Figurebi 2-ის ჯიქიის კამპანიები</span>
+    </div>
+    <h3 class="fg-totals-h">ჯამური მაჩვენებლები · არჩეულ პერიოდში</h3>
+    <div class="fg-cards" id="jikia-cards">
+      <div class="fg-card fg-hero"><span class="fg-card-label">სმს (დაწყებული მიმოწერა)</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="conversations" data-where="key=jikia">—</span><span class="fg-card-foot">მესიჯის კამპანიების ჯამი</span></div>
+      <div class="fg-card fg-hero"><span class="fg-card-label">ფასი 1 სმს-ზე</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="cost_per_conv" data-where="key=jikia">—</span><span class="fg-card-foot">მესიჯის კამპანიების ხარჯი ÷ სმს</span></div>
+      <div class="fg-card fg-hero"><span class="fg-card-label">დახარჯული თანხა</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="spend" data-where="key=jikia">—</span><span class="fg-card-foot">მათ შორის სმს კამპანიებზე <span data-draw="kpi" data-source="kpi" data-field="msg_spend" data-where="key=jikia">—</span></span></div>
+      <div class="fg-card"><span class="fg-card-label">ჩვენებები</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="impressions" data-where="key=jikia">—</span><span class="fg-card-foot">CPM <span data-draw="kpi" data-source="kpi" data-field="cpm" data-where="key=jikia">—</span></span></div>
+      <div class="fg-card"><span class="fg-card-label">მოცვა (კამპანიების ჯამი)</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="reach" data-where="key=jikia">—</span><span class="fg-card-foot">ერთი ადამიანი შეიძლება რამდენიმე კამპანიაში ჩაითვალოს</span></div>
+      <div class="fg-card"><span class="fg-card-label">საშუალო სიხშირე</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="frequency" data-where="key=jikia">—</span><span class="fg-card-foot">ჩვენებები ÷ მოცვის ჯამი</span></div>
+      <div class="fg-card"><span class="fg-card-label">ლინკზე დაკლიკება</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="link_clicks" data-where="key=jikia">—</span><span class="fg-card-foot">CTR (ყველა კლიკი) <span data-draw="kpi" data-source="kpi" data-field="ctr" data-where="key=jikia">—</span></span></div>
+      <div class="fg-card"><span class="fg-card-label">კამპანიები ხარჯით</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="campaigns" data-where="key=jikia">—</span><span class="fg-card-foot">აქტიური ახლა: <span data-draw="kpi" data-source="kpi" data-field="active" data-where="key=jikia">—</span></span></div>
+    </div>
+    <p class="fg-note">შედეგები მიზნის მიხედვით — თითო ტიპი ცალკე ჯამდება (სმს სმს-თან, მოწონება მოწონებასთან):</p>
+    <div class="fg-rt" id="jikia-results" data-draw="result-totals" data-source="result_totals" data-project="jikia"></div>
+    <div class="fg-panel fg-cv" id="jikia-chart-panel" data-project="jikia">
+      <div class="fg-tabs fg-cvtabs" role="tablist">
+        <button type="button" class="fg-tab fg-tab-on fg-cvtab" role="tab" data-cv="spend" aria-selected="true">ხარჯი და შედეგი კამპანიების მიხედვით</button>
+        <button type="button" class="fg-tab fg-cvtab" role="tab" data-cv="best" aria-selected="false">საუკეთესო რეკლამები · მიმოწერები</button>
+      </div>
+      <div class="fg-cvpane" data-cvpane="spend">
+        <p class="fg-note">მარცხნივ — რამდენი დაიხარჯა, მარჯვნივ — რა შედეგი მოიტანა. შედეგის ფერი მიზნის ტიპს აჩვენებს; ზოლის სიგრძე შედარებულია იმავე ტიპის შედეგებთან (სმს სმს-თან, მოწონება მოწონებასთან).</p>
+        <div class="fg-chart" id="jikia-chart" data-draw="bars" data-project="jikia" data-source="campaigns"></div>
+      </div>
+      <div class="fg-cvpane" data-cvpane="best" hidden>
+        <p class="fg-note">ტოპ 10 რეკლამა დაწყებული მიმოწერების (სმს) რაოდენობით, არჩეულ პერიოდში.</p>
+        <div class="fg-best" id="jikia-best" data-draw="best-ads" data-project="jikia" data-source="ads"></div>
+      </div>
+    </div>
+    <div class="fg-panel fg-am" id="jikia-table-panel" data-project="jikia">
+      <div class="fg-tabs" role="tablist">
+        <button type="button" class="fg-tab fg-tab-on" role="tab" data-tab="campaigns" aria-selected="true"><span class="fg-tab-ico">▲</span>კამპანიები</button>
+        <button type="button" class="fg-tab" role="tab" data-tab="adsets" aria-selected="false"><span class="fg-tab-ico">▦</span>რეკლამების ჯგუფები<span data-draw="tablabel" data-level="adsets" data-project="jikia"></span></button>
+        <button type="button" class="fg-tab" role="tab" data-tab="ads" aria-selected="false"><span class="fg-tab-ico">▢</span>რეკლამები<span data-draw="tablabel" data-level="ads" data-project="jikia"></span></button>
+      </div>
+      <p class="fg-note">როგორც Ads Manager-ში: მონიშნეთ კამპანია (☐) და „რეკლამების ჯგუფები“ ჩანართზე მხოლოდ მისი ჯგუფები გამოჩნდება; მონიშნეთ ჯგუფი და „რეკლამები“ ჩანართზე მხოლოდ მისი რეკლამები. სახელზე დაჭერა პირდაპირ შემდეგ დონეზე გადაგიყვანთ. ნაჩვენებია ის, რამაც არჩეულ პერიოდში თანხა დახარჯა.</p>
+      <div class="fg-tabpane" data-pane="campaigns"><div class="fg-tablewrap"><table class="fg-table fg-am-table"><thead><tr><th class="fg-chk-col"></th><th>კამპანია</th><th>მიწოდება</th><th class="fg-num">შედეგი</th><th class="fg-num">ფასი შედეგზე</th><th class="fg-num">ბიუჯეტი</th><th class="fg-num">დახარჯული თანხა</th><th class="fg-num">მოცვა</th><th class="fg-num">ჩვენებები</th><th class="fg-num">სიხშირე</th></tr></thead><tbody data-draw="am-rows" data-level="campaigns" data-project="jikia"></tbody></table></div></div>
+      <div class="fg-tabpane" data-pane="adsets" hidden><div class="fg-tablewrap"><table class="fg-table fg-am-table"><thead><tr><th class="fg-chk-col"></th><th>რეკლამების ჯგუფი</th><th>მიწოდება</th><th class="fg-num">შედეგი</th><th class="fg-num">ფასი შედეგზე</th><th class="fg-num">ბიუჯეტი</th><th class="fg-num">დახარჯული თანხა</th><th class="fg-num">მოცვა</th><th class="fg-num">ჩვენებები</th><th class="fg-num">სიხშირე</th></tr></thead><tbody data-draw="am-rows" data-level="adsets" data-project="jikia"></tbody></table></div></div>
+      <div class="fg-tabpane" data-pane="ads" hidden><div class="fg-tablewrap"><table class="fg-table fg-am-table"><thead><tr><th class="fg-chk-col"></th><th>რეკლამა</th><th>მიწოდება</th><th class="fg-num">შედეგი</th><th class="fg-num">ფასი შედეგზე</th><th class="fg-num">ბიუჯეტი</th><th class="fg-num">დახარჯული თანხა</th><th class="fg-num">მოცვა</th><th class="fg-num">ჩვენებები</th><th class="fg-num">სიხშირე</th></tr></thead><tbody data-draw="am-rows" data-level="ads" data-project="jikia"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section class="fg-project" id="varketili">
+    <div class="fg-project-head">
+      <h2 class="fg-h2">ვარკეთილი</h2>
+      <span class="fg-tag">Figurebi / Varketili ექაუნთი + Figurebi 2-ის ვარკეთილის კამპანიები</span>
+    </div>
+    <h3 class="fg-totals-h">ჯამური მაჩვენებლები · არჩეულ პერიოდში</h3>
+    <div class="fg-cards" id="varketili-cards">
+      <div class="fg-card fg-hero"><span class="fg-card-label">სმს (დაწყებული მიმოწერა)</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="conversations" data-where="key=varketili">—</span><span class="fg-card-foot">მესიჯის კამპანიების ჯამი</span></div>
+      <div class="fg-card fg-hero"><span class="fg-card-label">ფასი 1 სმს-ზე</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="cost_per_conv" data-where="key=varketili">—</span><span class="fg-card-foot">მესიჯის კამპანიების ხარჯი ÷ სმს</span></div>
+      <div class="fg-card fg-hero"><span class="fg-card-label">დახარჯული თანხა</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="spend" data-where="key=varketili">—</span><span class="fg-card-foot">მათ შორის სმს კამპანიებზე <span data-draw="kpi" data-source="kpi" data-field="msg_spend" data-where="key=varketili">—</span></span></div>
+      <div class="fg-card"><span class="fg-card-label">ჩვენებები</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="impressions" data-where="key=varketili">—</span><span class="fg-card-foot">CPM <span data-draw="kpi" data-source="kpi" data-field="cpm" data-where="key=varketili">—</span></span></div>
+      <div class="fg-card"><span class="fg-card-label">მოცვა (კამპანიების ჯამი)</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="reach" data-where="key=varketili">—</span><span class="fg-card-foot">ერთი ადამიანი შეიძლება რამდენიმე კამპანიაში ჩაითვალოს</span></div>
+      <div class="fg-card"><span class="fg-card-label">საშუალო სიხშირე</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="frequency" data-where="key=varketili">—</span><span class="fg-card-foot">ჩვენებები ÷ მოცვის ჯამი</span></div>
+      <div class="fg-card"><span class="fg-card-label">ლინკზე დაკლიკება</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="link_clicks" data-where="key=varketili">—</span><span class="fg-card-foot">CTR (ყველა კლიკი) <span data-draw="kpi" data-source="kpi" data-field="ctr" data-where="key=varketili">—</span></span></div>
+      <div class="fg-card"><span class="fg-card-label">კამპანიები ხარჯით</span><span class="fg-card-value" data-draw="kpi" data-source="kpi" data-field="campaigns" data-where="key=varketili">—</span><span class="fg-card-foot">აქტიური ახლა: <span data-draw="kpi" data-source="kpi" data-field="active" data-where="key=varketili">—</span></span></div>
+    </div>
+    <p class="fg-note">შედეგები მიზნის მიხედვით — თითო ტიპი ცალკე ჯამდება (სმს სმს-თან, მოწონება მოწონებასთან):</p>
+    <div class="fg-rt" id="varketili-results" data-draw="result-totals" data-source="result_totals" data-project="varketili"></div>
+    <div class="fg-panel fg-cv" id="varketili-chart-panel" data-project="varketili">
+      <div class="fg-tabs fg-cvtabs" role="tablist">
+        <button type="button" class="fg-tab fg-tab-on fg-cvtab" role="tab" data-cv="spend" aria-selected="true">ხარჯი და შედეგი კამპანიების მიხედვით</button>
+        <button type="button" class="fg-tab fg-cvtab" role="tab" data-cv="best" aria-selected="false">საუკეთესო რეკლამები · მიმოწერები</button>
+      </div>
+      <div class="fg-cvpane" data-cvpane="spend">
+        <p class="fg-note">მარცხნივ — რამდენი დაიხარჯა, მარჯვნივ — რა შედეგი მოიტანა. შედეგის ფერი მიზნის ტიპს აჩვენებს; ზოლის სიგრძე შედარებულია იმავე ტიპის შედეგებთან (სმს სმს-თან, მოწონება მოწონებასთან).</p>
+        <div class="fg-chart" id="varketili-chart" data-draw="bars" data-project="varketili" data-source="campaigns"></div>
+      </div>
+      <div class="fg-cvpane" data-cvpane="best" hidden>
+        <p class="fg-note">ტოპ 10 რეკლამა დაწყებული მიმოწერების (სმს) რაოდენობით, არჩეულ პერიოდში.</p>
+        <div class="fg-best" id="varketili-best" data-draw="best-ads" data-project="varketili" data-source="ads"></div>
+      </div>
+    </div>
+    <div class="fg-panel fg-am" id="varketili-table-panel" data-project="varketili">
+      <div class="fg-tabs" role="tablist">
+        <button type="button" class="fg-tab fg-tab-on" role="tab" data-tab="campaigns" aria-selected="true"><span class="fg-tab-ico">▲</span>კამპანიები</button>
+        <button type="button" class="fg-tab" role="tab" data-tab="adsets" aria-selected="false"><span class="fg-tab-ico">▦</span>რეკლამების ჯგუფები<span data-draw="tablabel" data-level="adsets" data-project="varketili"></span></button>
+        <button type="button" class="fg-tab" role="tab" data-tab="ads" aria-selected="false"><span class="fg-tab-ico">▢</span>რეკლამები<span data-draw="tablabel" data-level="ads" data-project="varketili"></span></button>
+      </div>
+      <p class="fg-note">როგორც Ads Manager-ში: მონიშნეთ კამპანია (☐) და „რეკლამების ჯგუფები“ ჩანართზე მხოლოდ მისი ჯგუფები გამოჩნდება; მონიშნეთ ჯგუფი და „რეკლამები“ ჩანართზე მხოლოდ მისი რეკლამები. სახელზე დაჭერა პირდაპირ შემდეგ დონეზე გადაგიყვანთ. ნაჩვენებია ის, რამაც არჩეულ პერიოდში თანხა დახარჯა.</p>
+      <div class="fg-tabpane" data-pane="campaigns"><div class="fg-tablewrap"><table class="fg-table fg-am-table"><thead><tr><th class="fg-chk-col"></th><th>კამპანია</th><th>მიწოდება</th><th class="fg-num">შედეგი</th><th class="fg-num">ფასი შედეგზე</th><th class="fg-num">ბიუჯეტი</th><th class="fg-num">დახარჯული თანხა</th><th class="fg-num">მოცვა</th><th class="fg-num">ჩვენებები</th><th class="fg-num">სიხშირე</th></tr></thead><tbody data-draw="am-rows" data-level="campaigns" data-project="varketili"></tbody></table></div></div>
+      <div class="fg-tabpane" data-pane="adsets" hidden><div class="fg-tablewrap"><table class="fg-table fg-am-table"><thead><tr><th class="fg-chk-col"></th><th>რეკლამების ჯგუფი</th><th>მიწოდება</th><th class="fg-num">შედეგი</th><th class="fg-num">ფასი შედეგზე</th><th class="fg-num">ბიუჯეტი</th><th class="fg-num">დახარჯული თანხა</th><th class="fg-num">მოცვა</th><th class="fg-num">ჩვენებები</th><th class="fg-num">სიხშირე</th></tr></thead><tbody data-draw="am-rows" data-level="adsets" data-project="varketili"></tbody></table></div></div>
+      <div class="fg-tabpane" data-pane="ads" hidden><div class="fg-tablewrap"><table class="fg-table fg-am-table"><thead><tr><th class="fg-chk-col"></th><th>რეკლამა</th><th>მიწოდება</th><th class="fg-num">შედეგი</th><th class="fg-num">ფასი შედეგზე</th><th class="fg-num">ბიუჯეტი</th><th class="fg-num">დახარჯული თანხა</th><th class="fg-num">მოცვა</th><th class="fg-num">ჩვენებები</th><th class="fg-num">სიხშირე</th></tr></thead><tbody data-draw="am-rows" data-level="ads" data-project="varketili"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <details class="fg-details" id="notes">
     <summary>როგორ არის დათვლილი და გაყოფილი</summary>
     <ul>
       <li>Figurebi ექაუნთის ყველა კამპანია ითვლება ჯიქიად, Figurebi / Varketili ექაუნთისა — ვარკეთილად.</li>
-      <li>Figurebi 2 ექაუნთში ორივე პროექტია: კამპანია ვარკეთილს ეკუთვნის, თუ სახელში წერია Varketili, ვარკეთილი, Kakheti ან Kupradze; დანარჩენი ჯიქიას.</li>
-      <li>„დაწყებული მიმოწერა“ — Meta-ს მეტრიკა „Messaging conversations started“ (7 დღის ფანჯარა), მხოლოდ მესიჯის კამპანიებიდან.</li>
-      <li>„მოცვა (კამპანიების ჯამი)“ კამპანიების მოცვის მარტივი ჯამია — რეალური უნიკალური ადამიანების რიცხვი შეიძლება ნაკლები იყოს. სიხშირე = ჩვენებები ÷ მოცვა.</li>
-      <li>ნაჩვენებია მხოლოდ ის, რამაც პერიოდში თანხა დახარჯა. მონაცემები ავტომატურად ახლდება დღეში ერთხელ, Meta-დან.</li>
-      <li>სწრაფი ღილაკები ზუსტ მონაცემებს აჩვენებს. კალენდრით არჩეულ თარიღებზე ხარჯი, ჩვენებები, კლიკები და შედეგები დღეების ჯამია, მოცვა და სიხშირე კი არ ითვლება, რადგან ერთი ადამიანი რამდენიმე დღეს ჩაითვლებოდა.</li>
+      <li>Figurebi 2 ექაუნთში ორივე პროექტია: კამპანია ვარკეთილს ეკუთვნის, თუ სახელში წერია Varketili, ვარკეთილი, Kakheti ან Kupradze; დანარჩენი (Message Generation, USA/Canada, Israel, Like, Reach | Jikia Street) ჯიქიას.</li>
+      <li>„დაწყებული მიმოწერა" — Meta-ს მეტრიკა „Messaging conversations started" (7 დღის ფანჯარა), მხოლოდ მესიჯის კამპანიებიდან.</li>
+      <li>ჩვენებები და კლიკები კამპანიების ჯამია. „მოცვა (კამპანიების ჯამი)“ კამპანიების მოცვის მარტივი ჯამია — რეალური უნიკალური ადამიანების რიცხვი შეიძლება ნაკლები იყოს, რადგან ერთი ადამიანი რამდენიმე კამპანიამ შეიძლება ნახოს. საშუალო სიხშირეც ამ ჯამიდან არის დათვლილი.</li>
+      <li>ნაჩვენებია მხოლოდ კამპანიები და რეკლამები, რომლებმაც არჩეულ პერიოდში თანხა დახარჯეს. სიხშირე = ჩვენებები ÷ მოცვა.</li>
+      <li>სწრაფი ღილაკები (7, 14, 30 დღე, ეს თვე, წინა თვე) Meta-ს ზუსტ პერიოდებს აჩვენებს, მოცვის ჩათვლით; ნაგულისხმევად ჩანს ბოლო 30 დღე (დღევანდელის გარეშე). კალენდრით ნებისმიერი პერიოდი შეგიძლიათ აირჩიოთ 2024 წლის 16 თებერვლიდან — მაშინ ციფრები დღიური მონაცემების ჯამია და მოცვა/სიხშირე არ ითვლება. Meta-ს მიმოწერის მეტრიკა 7-დღიანი ფანჯრით ითვლება, ამიტომ ბოლო დღეების ციფრები შეიძლება ოდნავ გაიზარდოს.</li>
+      <li>მონაცემები და რეკლამის სურათები (thumbnail) ყოველ დილით ავტომატურად ახლდება Meta-დან. სურათი აქვს ბოლო პერიოდის რეკლამებს და ყველა დროის ყველაზე დიდი ხარჯის 150 რეკლამას; დანარჩენებთან „—“ ჩანს. კამპანიისა და რეკლამების ჯგუფის გვერდით ჩანს მათი ყველაზე დიდი ხარჯის მქონე რეკლამის სურათი.</li>
     </ul>
   </details>
 </div>
-<div class="tip" id="tip" hidden></div>
+
+<script>// Period: quick buttons use the exact Meta periods stored in data.json; the calendar sums the daily rows.
+window.fgDate = {
+  iso: (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'),
+  today: () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; },
+  KEY: {'1': 'yesterday', '7': 'last_7d', '14': 'last_14d', '30': 'last_30d', month: 'this_month', prev: 'last_month', all: 'maximum'},
+  range: (preset) => { const D = dash.meta(); const p = D && D.presets[fgDate.KEY[preset]]; return p ? {since: p.since, until: p.until} : {}; }
+};
+for (const b of document.querySelectorAll('.fg-preset')) {
+  b.addEventListener('click', () => { const r = fgDate.range(b.dataset.preset); if (r.since) dash.setParams(r); });
+}
+dash.onData(() => {
+  const p = dash.params(), D = dash.meta();
+  for (const b of document.querySelectorAll('.fg-preset')) {
+    const r = fgDate.range(b.dataset.preset);
+    b.classList.toggle('fg-active', !!r.since && r.since === p.since && r.until === p.until);
+    b.disabled = D ? !r.since : false;
+  }
+  if (!D) return;
+  const f = (s) => { const [y, m, d] = String(s || '').split('-'); return y ? d + '.' + m + '.' + y : '—'; };
+  const u = new Date(D.updated_at);
+  const up = document.getElementById('fg-updated');
+  if (up && !isNaN(u)) up.textContent = String(u.getDate()).padStart(2, '0') + '.' + String(u.getMonth() + 1).padStart(2, '0') + '.' + u.getFullYear() + ', ' + String(u.getHours()).padStart(2, '0') + ':' + String(u.getMinutes()).padStart(2, '0');
+  const note = document.getElementById('fg-range-note');
+  if (note) {
+    const dl = D.daily;
+    let t = '';
+    if (window.fgCustom) t = 'კალენდრით არჩეულ თარიღებზე მოცვა და სიხშირე არ ითვლება (მოცვა დღეების მიხედვით არ იკრიბება).';
+    if (window.fgCustom && dl && dl.ads_since && p.since < dl.ads_since) t += ' რეკლამების დონეზე დღიური მონაცემი ჩანს ' + f(dl.ads_since) + '-დან; კამპანიები და ჯგუფები — მთელი პერიოდით.';
+    note.textContent = t;
+  }
+  for (const el of document.querySelectorAll('.fg-date')) { if (dl()) { el.min = D.daily.since; el.max = D.daily.until; } }
+  function dl() { return D.daily && D.daily.days && D.daily.days.length; }
+});
+</script>
 <script>
-(function(){
-const LABELS={'actions:onsite_conversion.messaging_conversation_started_7d':'მიმოწერა','actions:post_engagement':'პოსტის ჩართულობა','actions:omni_landing_page_view':'საიტის გვერდის ნახვა','actions:like':'გვერდის მოწონება','reach':'მოცვა','profile_visit_view':'პროფილის ნახვა','actions:profile_visit_view':'პროფილის ნახვა','actions:onsite_conversion.profile_visit_view':'პროფილის ნახვა','actions:post_interaction_gross':'ინტერაქცია','actions:link_click':'ლინკზე კლიკი','actions:video_view':'ვიდეოს ნახვა','actions:lead':'ლიდი','thruplay':'ვიდეოს ნახვა (ThruPlay)'};
-const MSG='actions:onsite_conversion.messaging_conversation_started_7d';
-const ACC_J='993041865330796',ACC_V='378424101570754';
-const VNAME=/varketil|ვარკეთილ|kupradze|kakheti/i;
-const PROJ={jikia:'ჯიქია',varketili:'ვარკეთილი'};
-const TAGS={jikia:'Figurebi ექაუნთი + Figurebi 2-ის ჯიქიის კამპანიები',varketili:'Figurebi / Varketili ექაუნთი + Figurebi 2-ის ვარკეთილის კამპანიები'};
-const fm=v=>v==null?'—':'$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const fm3=v=>v==null?'—':'$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:v<1?3:2,maximumFractionDigits:v<1?3:2});
-const fi=v=>v==null?'—':Math.round(v).toLocaleString('en-US');
-const f2=v=>v==null?'—':Number(v).toFixed(2);
-const pct=v=>v==null?'—':Number(v).toFixed(2)+'%';
-const lab=i=>LABELS[i]||i||'';
-const st=s=>({ACTIVE:'აქტიური',PAUSED:'გამორთული',CAMPAIGN_PAUSED:'კამპანია გამორთულია',ADSET_PAUSED:'ჯგუფი გამორთულია',WITH_ISSUES:'პრობლემით',ARCHIVED:'დაარქივებული',IN_PROCESS:'მუშავდება'}[s]||s||'');
-const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e;};
-const dmy=s=>{if(!s)return'—';const[y,m,d]=s.split('-');return d+'.'+m+'.'+y;};
-
-const PRE=[['yesterday','გუშინ (1 დღე)'],['last_7d','7 დღე'],['last_14d','14 დღე'],['last_30d','30 დღე'],['this_month','ეს თვე'],['last_month','წინა თვე'],['maximum','მთელი ისტორია']];
-let DATA=null,cur=null;
-fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(init).catch(e=>{document.getElementById('projects').innerHTML='<div class="err">მონაცემები ვერ ჩაიტვირთა. სცადეთ მოგვიანებით.</div>';console.error(e);});
-
-function init(D){
-  if(D.version!==2){const m={campaigns:{},adsets:{},ads:{}};for(const k in m)for(const r of D[k])m[k][r.id]=r;D={version:2,updated_at:D.updated_at,presets:{last_30d:{since:D.period.since,until:D.period.until,campaigns:D.campaigns,adsets:D.adsets,ads:D.ads}},daily:null,meta:m,thumbs:D.thumbs||{}};}
-  DATA=D;
-  const u=String(D.updated_at||'');document.getElementById('updated').textContent=u.length>=16?dmy(u.slice(0,10))+', '+u.slice(11,16)+' (თბილისის დროით)':u;
-  const box=document.getElementById('presets');
-  for(const [k,l] of PRE){const b=el('button','pre',l);b.type='button';b.dataset.k=k;if(!D.presets[k]){b.disabled=true;b.title='გამოჩნდება პირველი ავტომატური განახლების შემდეგ';}b.onclick=()=>showPreset(k);box.append(b);}
-  const ds=document.getElementById('dSince'),du=document.getElementById('dUntil');
-  if(D.daily){ds.min=du.min=D.daily.since;ds.max=du.max=D.daily.until;}
-  else{ds.disabled=du.disabled=true;document.getElementById('rnote').textContent='კალენდარი და დანარჩენი ღილაკები ჩაირთვება პირველი ავტომატური განახლების შემდეგ.';}
-  const onDate=()=>{if(!ds.value||!du.value)return;let a=ds.value,b=du.value;if(a>b)[a,b]=[b,a];if(D.daily){if(a<D.daily.since)a=D.daily.since;if(b>D.daily.until)b=D.daily.until;}showCustom(a,b);};
-  ds.onchange=onDate;du.onchange=onDate;
-  showPreset(D.presets.last_30d?'last_30d':Object.keys(D.presets)[0]);
-}
-function withMeta(level,r){return Object.assign({},DATA.meta[level][r.id]||{},r);}
-function showPreset(k){
-  const p=DATA.presets[k];cur=k;
-  document.getElementById('dSince').value=p.since||'';document.getElementById('dUntil').value=p.until||'';
-  if(DATA.daily)document.getElementById('rnote').textContent='';
-  render({since:p.since,until:p.until,custom:false,campaigns:p.campaigns.map(r=>withMeta('campaigns',r)),adsets:p.adsets.map(r=>withMeta('adsets',r)),ads:p.ads.map(r=>withMeta('ads',r))});
-}
-function showCustom(a,b){
-  const d=DATA.daily;cur=null;
-  const i0=d.days.indexOf(a),i1=d.days.indexOf(b);
-  const agg=(level,rows,camp)=>{const m=new Map();for(const [id,day,sp,im,cl,lc,ii,rv] of rows){if(day<i0||day>i1)continue;const o=m.get(id)||{id,spend:0,impressions:0,clicks:0,link_clicks:0,results:0,ind:{}};o.spend+=sp;o.impressions+=im;o.clicks+=cl;o.link_clicks+=lc;o.results+=rv;if(ii>=0)o.ind[ii]=(o.ind[ii]||0)+sp;m.set(id,o);}
-    return [...m.values()].map(o=>{const ii=Object.keys(o.ind).sort((x,y)=>o.ind[y]-o.ind[x])[0];const ind=ii!=null?d.indicators[ii]:null;const res=ind==='reach'?null:(o.results||null);
-      const r={id:o.id,spend:Math.round(o.spend*100)/100,impressions:o.impressions,reach:null,result_indicator:ind,results:res,cost_per_result:res?o.spend/res:null};
-      if(camp)Object.assign(r,{clicks:o.clicks,link_clicks:o.link_clicks,ctr:o.impressions?o.clicks/o.impressions*100:null,cpm:o.impressions?o.spend/o.impressions*1000:null});return withMeta(level,r);});};
-  document.getElementById('rnote').textContent='კალენდრით არჩეულ თარიღებზე მოცვა და სიხშირე არ ითვლება (იხ. ქვემოთ „როგორ არის დათვლილი“).'+(d.ads_since&&a<d.ads_since?' რეკლამების ჩანართში დღიური მონაცემი ჩანს '+dmy(d.ads_since)+'-დან; კამპანიები და ჯგუფები — მთელი პერიოდით.':'');
-  render({since:a,until:b,custom:true,campaigns:agg('campaigns',d.campaigns,true),adsets:agg('adsets',d.adsets),ads:agg('ads',d.ads)});
+const loaderFn = ({answer, args}) => {
+  if (answer && answer.error) throw new Error(typeof answer.error === 'string' ? answer.error : (answer.error.message || 'Meta Ads error'));
+  let list = answer && answer.ad_entities;
+  if (typeof list === 'string') list = JSON.parse(list);
+  if (!Array.isArray(list)) throw new Error('Meta Ads returned no campaign list');
+  const num = (v) => { if (v == null) return null; const x = typeof v === 'object' ? v.value : v; const n = parseFloat(String(x).replace('%', '')); return Number.isFinite(n) ? n : null; };
+  const rows = list.map((c) => {
+    const r = c.results || {};
+    const rv = Array.isArray(r.values) && r.values.length ? num(r.values[0].value) : null;
+    return {
+      id: String(c.id),
+      account: String(args.ad_account_id),
+      name: c.name,
+      status: c.effective_status,
+      objective: c.objective,
+      spend: num(c.amount_spent) ?? 0,
+      impressions: num(c.impressions) ?? 0,
+      reach: num(c.reach) ?? 0,
+      clicks: num(c.clicks) ?? 0,
+      link_clicks: num(c.link_click) ?? 0,
+      ctr: num(c.ctr),
+      cpm: num(c.cpm),
+      result_indicator: r.indicator || null,
+      results: rv,
+      cost_per_result: rv == null ? null : num(c.cost_per_result),
+      budget: num(c.daily_budget) ?? num(c.lifetime_budget),
+      budget_type: num(c.daily_budget) != null ? 'daily' : num(c.lifetime_budget) != null ? 'lifetime' : null
+    };
+  });
+  const more = !!(answer.pagination && answer.pagination.next_cursor);
+  return {rows, columns: ['id','account','name','status','objective','spend','impressions','reach','clicks','link_clicks','ctr','cpm','result_indicator','results','cost_per_result','budget','budget_type'], truncated: more};
+};
+for (const id of ['jikia_acct', 'varketili_acct', 'mixed_acct']) {
+  dash.loader(id, {description: 'Meta-ს პასუხის ad_entities ტექსტს შლის კამპანიების სტრიქონებად; თანხები და რიცხვები რიცხვებად გადაჰყავს.', fn: loaderFn});
 }
 
-function render(D){
-  document.getElementById('period').textContent=dmy(D.since)+' – '+dmy(D.until);
-  for(const b of document.querySelectorAll('.pre'))b.classList.toggle('on',b.dataset.k===cur);
-  const thumbs=DATA.thumbs||{};
-  const projOf=c=>c.account===ACC_J?'jikia':c.account===ACC_V?'varketili':(VNAME.test(c.name)?'varketili':'jikia');
-  const camps=D.campaigns.filter(c=>c.spend>0).map(c=>Object.assign({},c,{project:projOf(c),is_msg:c.result_indicator===MSG,result_label:lab(c.result_indicator),frequency:c.reach?c.impressions/c.reach:null})).sort((a,b)=>b.spend-a.spend);
-  const cmap=new Map(camps.map(c=>[c.id,c]));
-  const sets=D.adsets.filter(s=>s.spend>0).map(s=>Object.assign({},s,{result_label:lab(s.result_indicator),frequency:s.reach?s.impressions/s.reach:null})).sort((a,b)=>b.spend-a.spend);
-  const ads=D.ads.filter(a=>a.spend>0).map(a=>Object.assign({},a,{result_label:lab(a.result_indicator),frequency:a.reach?a.impressions/a.reach:null})).sort((a,b)=>b.spend-a.spend);
-  const K={};
-  for(const key of ['jikia','varketili']){
-    const rows=camps.filter(r=>r.project===key),msg=rows.filter(r=>r.is_msg);
-    const sum=(f,rs=rows)=>rs.reduce((s,r)=>s+(Number(r[f])||0),0);
-    const imp=sum('impressions'),cl=sum('clicks'),reach=D.custom?null:sum('reach'),spend=sum('spend'),conv=sum('results',msg),ms=sum('spend',msg);
-    K[key]={spend,impressions:imp,reach,link_clicks:sum('link_clicks'),frequency:reach?imp/reach:null,ctr:imp?cl/imp*100:null,cpm:imp?spend/imp*1000:null,conversations:conv,msg_spend:ms,cost_per_conv:conv?ms/conv:null,campaigns:rows.length,active:rows.filter(r=>r.status==='ACTIVE').length};
+const adLoaderFn = ({answer, args}) => {
+  if (answer && answer.error) throw new Error(typeof answer.error === 'string' ? answer.error : (answer.error.message || 'Meta Ads error'));
+  let list = answer && answer.ad_entities;
+  if (typeof list === 'string') list = JSON.parse(list);
+  if (!Array.isArray(list)) throw new Error('Meta Ads returned no ad list');
+  const num = (v) => { if (v == null) return null; const x = typeof v === 'object' ? v.value : v; const n = parseFloat(String(x).replace('%', '')); return Number.isFinite(n) ? n : null; };
+  const rows = list.map((a) => {
+    const r = a.results || {};
+    const rv = Array.isArray(r.values) && r.values.length ? num(r.values[0].value) : null;
+    return {
+      id: String(a.id),
+      campaign_id: String(a.campaign_id),
+      adset_id: a.adset_id == null ? null : String(a.adset_id),
+      creative_id: a.creative_id == null ? null : String(a.creative_id),
+      name: a.name,
+      status: a.effective_status,
+      spend: num(a.amount_spent) ?? 0,
+      impressions: num(a.impressions) ?? 0,
+      reach: num(a.reach) ?? 0,
+      result_indicator: r.indicator || null,
+      results: rv,
+      cost_per_result: rv == null ? null : num(a.cost_per_result)
+    };
+  });
+  const last = rows[rows.length - 1];
+  const more = !!(answer.pagination && answer.pagination.next_cursor) && !!last && last.spend > 0;
+  return {rows, columns: ['id','campaign_id','adset_id','creative_id','name','status','spend','impressions','reach','result_indicator','results','cost_per_result'], truncated: more};
+};
+for (const id of ['jikia_ads', 'varketili_ads', 'mixed_ads']) {
+  dash.loader(id, {description: 'Meta-ს პასუხის ad_entities ტექსტს შლის რეკლამების სტრიქონებად; თანხები და რიცხვები რიცხვებად გადაჰყავს.', fn: adLoaderFn});
+}
+
+const setLoaderFn = ({answer}) => {
+  if (answer && answer.error) throw new Error(typeof answer.error === 'string' ? answer.error : (answer.error.message || 'Meta Ads error'));
+  let list = answer && answer.ad_entities;
+  if (typeof list === 'string') list = JSON.parse(list);
+  if (!Array.isArray(list)) throw new Error('Meta Ads returned no ad set list');
+  const num = (v) => { if (v == null) return null; const x = typeof v === 'object' ? v.value : v; const n = parseFloat(String(x).replace('%', '')); return Number.isFinite(n) ? n : null; };
+  const rows = list.map((s) => {
+    const r = s.results || {};
+    const rv = Array.isArray(r.values) && r.values.length ? num(r.values[0].value) : null;
+    return {
+      id: String(s.id), campaign_id: String(s.campaign_id), name: s.name, status: s.effective_status,
+      spend: num(s.amount_spent) ?? 0, impressions: num(s.impressions) ?? 0, reach: num(s.reach) ?? 0,
+      result_indicator: r.indicator || null, results: rv, cost_per_result: rv == null ? null : num(s.cost_per_result),
+      budget: num(s.daily_budget) ?? num(s.lifetime_budget), budget_type: num(s.daily_budget) != null ? 'daily' : num(s.lifetime_budget) != null ? 'lifetime' : null
+    };
+  });
+  const last = rows[rows.length - 1];
+  const more = !!(answer.pagination && answer.pagination.next_cursor) && !!last && last.spend > 0;
+  return {rows, columns: ['id','campaign_id','name','status','spend','impressions','reach','result_indicator','results','cost_per_result','budget','budget_type'], truncated: more};
+};
+for (const id of ['jikia_adsets', 'varketili_adsets', 'mixed_adsets']) {
+  dash.loader(id, {description: 'Meta-ს პასუხის ad_entities ტექსტს შლის რეკლამების ჯგუფების სტრიქონებად; თანხები და რიცხვები რიცხვებად გადაჰყავს.', fn: setLoaderFn});
+}
+
+dash.calc('adsets', {
+  title: 'რეკლამების ჯგუფები ხარჯით',
+  description: 'სამივე ექაუნთის რეკლამების ჯგუფები (Ad sets), რომლებმაც თანხა დახარჯეს; სიხშირე = ჩვენებები ÷ მოცვა.',
+  inputs: ['jikia_adsets', 'varketili_adsets', 'mixed_adsets'],
+  fn: (jikiaSets, varketiliSets, figurebi2Sets) => {
+    const labels = {
+      'actions:onsite_conversion.messaging_conversation_started_7d': 'მიმოწერა',
+      'actions:post_engagement': 'პოსტის ჩართულობა',
+      'actions:omni_landing_page_view': 'საიტის გვერდის ნახვა',
+      'actions:like': 'გვერდის მოწონება',
+      'actions:link_click': 'ლინკზე კლიკი',
+      'actions:video_view': 'ვიდეოს ნახვა',
+      'actions:lead': 'ლიდი',
+      'reach': 'მოცვა',
+      'profile_visit_view': 'პროფილის ნახვა',
+      'actions:profile_visit_view': 'პროფილის ნახვა',
+      'actions:onsite_conversion.profile_visit_view': 'პროფილის ნახვა'
+    };
+    return [...jikiaSets, ...varketiliSets, ...figurebi2Sets]
+      .filter((s) => s.spend > 0)
+      .map((s) => ({...s, frequency: s.reach ? Math.round(s.impressions / s.reach * 100) / 100 : null, result_label: labels[s.result_indicator] || s.result_indicator || ''}))
+      .sort((a, b) => b.spend - a.spend);
   }
-  // hero
-  const sms=document.getElementById('sms');sms.replaceChildren();
-  for(const key of ['jikia','varketili']){const k=K[key];const b=el('div','smsbox');b.append(el('span','p',PROJ[key]));const n=el('span');n.append(el('span','big num',fi(k.conversations)),' ',el('span','u','სმს (დაწყებული მიმოწერა)'));b.append(n);const r=el('div','row num');r.innerHTML='';[['ფასი 1 სმს-ზე',fm(k.cost_per_conv)],['სმს კამპანიებზე დაიხარჯა',fm(k.msg_spend)],['პროექტის მთლიანი ხარჯი',fm(k.spend)]].forEach(([l,v])=>{const s=el('span',null,l+': ');s.append(el('b',null,v));r.append(s);});b.append(r);sms.append(b);}
-  const j=K.jikia,v=K.varketili;
-  let cheaper='—';if(j.cost_per_conv!=null&&v.cost_per_conv!=null)cheaper=j.cost_per_conv<v.cost_per_conv?'ჯიქიაზე':j.cost_per_conv>v.cost_per_conv?'ვარკეთილზე':'ორივეზე თანაბრად';
-  document.getElementById('take').textContent=`ჯიქიაზე დაიხარჯა ${fm(j.spend)} და მიღებულია ${fi(j.conversations)} მიმოწერა (${fm(j.cost_per_conv)} თითოზე). ვარკეთილზე დაიხარჯა ${fm(v.spend)} და მიღებულია ${fi(v.conversations)} მიმოწერა (${fm(v.cost_per_conv)} თითოზე). მიმოწერა უფრო იაფი ჯდება ${cheaper}.`;
-  const root=document.getElementById('projects');root.replaceChildren();
-  const tip=document.getElementById('tip');
-  const imgOf=cid=>cid&&thumbs[cid]?thumbs[cid]:null;
-  for(const key of ['jikia','varketili']){
-    const k=K[key],sec=el('section','proj');
-    const ph=el('div','ph');ph.append(el('h2',null,PROJ[key]),el('span','tag',TAGS[key]));sec.append(ph);
-    sec.append(el('h3',null,'ჯამური მაჩვენებლები · პერიოდში'));
-    const cards=el('div','cards');
-    [[1,'სმს (დაწყებული მიმოწერა)',fi(k.conversations),'მესიჯის კამპანიების ჯამი'],[1,'ფასი 1 სმს-ზე',fm(k.cost_per_conv),'მესიჯის კამპანიების ხარჯი ÷ სმს'],[1,'დახარჯული თანხა',fm(k.spend),'მათ შორის სმს კამპანიებზე '+fm(k.msg_spend)],[0,'ჩვენებები',fi(k.impressions),'CPM '+fm(k.cpm)],[0,'მოცვა (კამპანიების ჯამი)',fi(k.reach),D.custom?'კალენდრით არჩეულ თარიღებზე არ ითვლება':'ერთი ადამიანი შეიძლება რამდენიმე კამპანიაში ჩაითვალოს'],[0,'საშუალო სიხშირე',f2(k.frequency),'ჩვენებები ÷ მოცვის ჯამი'],[0,'ლინკზე დაკლიკება',fi(k.link_clicks),'CTR (ყველა კლიკი) '+pct(k.ctr)],[0,'კამპანიები ხარჯით',fi(k.campaigns),'აქტიური ახლა: '+k.active]].forEach(([h,l,val,f])=>{const c=el('div','card'+(h?' hero':''));c.append(el('span','l',l),el('span','v num',val),el('span','f num',f));cards.append(c);});
-    sec.append(cards);
-    // result totals
-    sec.append(el('p','note','შედეგები მიზნის მიხედვით — თითო ტიპი ცალკე ჯამდება:'));
-    const g=new Map();camps.filter(r=>r.project===key).forEach(r=>{const l=r.result_label||'სხვა';const o=g.get(l)||{label:l,is_msg:r.is_msg,results:0,spend:0,n:0};o.results+=Number(r.results)||0;o.spend+=r.spend;o.n++;g.set(l,o);});
-    const rt=el('div','rt');[...g.values()].sort((a,b)=>(b.is_msg-a.is_msg)||(b.spend-a.spend)).forEach(o=>{const per=o.label==='მოცვა'?1000:1;const cost=o.results?o.spend/o.results*per:null;const c=el('div','rtc'+(o.is_msg?' msg':''));c.append(el('span','l',o.is_msg?'სმს (მიმოწერა)':o.label),el('span','v num',fi(o.results)),el('span','f num',(per===1000?'ფასი 1000 ადამიანზე':'ფასი ერთზე')+': '+fm3(cost)),el('span','f num','ხარჯი: '+fm(o.spend)+' · '+o.n+' კამპანია'));rt.append(c);});
-    sec.append(rt);
-    // bars
-    const bp=el('div','panel');bp.append(el('h3',null,'ხარჯი კამპანიების მიხედვით'));
-    const lg=el('div','legend');lg.innerHTML='<span><i class="sw" style="background:var(--brand)"></i>მიმოწერის კამპანია</span><span><i class="sw" style="background:var(--other)"></i>სხვა მიზანი (მოცვა, ჩართულობა, ტრაფიკი)</span>';bp.append(lg);
-    const rows=camps.filter(r=>r.project===key),mx=Math.max(...rows.map(r=>r.spend),1);
-    rows.forEach(r=>{const b=el('div','bar');b.append(el('div','n',r.name));const t=el('div','t');const bb=el('div','b');bb.style.width=Math.max(.5,r.spend/mx*72)+'%';bb.style.background=r.is_msg?'var(--brand)':'var(--other)';t.append(bb,el('span','e num',fm(r.spend)+(r.results!=null?' · '+fi(r.results)+' '+r.result_label:'')));b.append(t);
-      b.addEventListener('pointermove',ev=>{tip.replaceChildren(el('b',null,r.name));[['სტატუსი',st(r.status)],['ხარჯი',fm(r.spend)],['შედეგი',r.results==null?'—':fi(r.results)+' '+r.result_label],['ფასი შედეგზე',fm(r.cost_per_result)],['ჩვენებები',fi(r.impressions)],['მოცვა',fi(r.reach)],['სიხშირე',f2(r.frequency)],['ლინკზე კლიკი',fi(r.link_clicks)],['CTR',pct(r.ctr)]].forEach(([a,c])=>tip.append(el('div',null,a+': '+c)));tip.hidden=false;let x=ev.clientX+14,y=ev.clientY+14;const w=tip.offsetWidth,h=tip.offsetHeight;if(x+w>innerWidth)x=ev.clientX-w-14;if(y+h>innerHeight)y=ev.clientY-h-14;tip.style.left=x+'px';tip.style.top=y+'px';});
-      b.addEventListener('pointerleave',()=>tip.hidden=true);bp.append(b);});
-    sec.append(bp);
-    // ads-manager table
-    sec.append(amTable(key));
-    root.append(sec);
+});
+
+dash.calc('ads', {
+  title: 'რეკლამები ხარჯით',
+  description: 'სამივე ექაუნთის რეკლამები, რომლებმაც თანხა დახარჯეს; სიხშირე = ჩვენებები ÷ მოცვა.',
+  inputs: ['jikia_ads', 'varketili_ads', 'mixed_ads'],
+  fn: (jikiaAds, varketiliAds, figurebi2Ads) => {
+    const labels = {
+      'actions:onsite_conversion.messaging_conversation_started_7d': 'მიმოწერა',
+      'actions:post_engagement': 'პოსტის ჩართულობა',
+      'actions:omni_landing_page_view': 'საიტის გვერდის ნახვა',
+      'actions:like': 'გვერდის მოწონება',
+      'actions:link_click': 'ლინკზე კლიკი',
+      'actions:video_view': 'ვიდეოს ნახვა',
+      'actions:lead': 'ლიდი',
+      'reach': 'მოცვა',
+      'profile_visit_view': 'პროფილის ნახვა',
+      'actions:profile_visit_view': 'პროფილის ნახვა',
+      'actions:onsite_conversion.profile_visit_view': 'პროფილის ნახვა'
+    };
+    return [...jikiaAds, ...varketiliAds, ...figurebi2Ads]
+      .filter((a) => a.spend > 0)
+      .map((a) => ({
+        ...a,
+        frequency: a.reach ? Math.round(a.impressions / a.reach * 100) / 100 : null,
+        result_label: labels[a.result_indicator] || a.result_indicator || ''
+      }))
+      .sort((a, b) => b.spend - a.spend);
   }
-  function amTable(key){
-    const sel={campaigns:new Set(),adsets:new Set()};let tab='campaigns';
-    const p=el('div','panel');const tabs=el('div','tabs');const note=el('p','note','მონიშნეთ კამპანია (☐) და „რეკლამების ჯგუფები“ ჩანართზე მხოლოდ მისი ჯგუფები გამოჩნდება; სახელზე დაჭერა პირდაპირ შემდეგ დონეზე გადაგიყვანთ.');
-    const tw=el('div','tw');p.append(tabs,note,tw);
-    const campIds=new Set(camps.filter(c=>c.project===key).map(c=>c.id));
-    const T={campaigns:'კამპანიები',adsets:'რეკლამების ჯგუფები',ads:'რეკლამები'};
-    const topImg=pred=>{const a=ads.find(x=>pred(x)&&imgOf(x.creative_id));return a?imgOf(a.creative_id):null;};
-    function draw(){
-      tabs.replaceChildren();for(const t of Object.keys(T)){const b=el('button','tab'+(t===tab?' on':''),T[t]);b.type='button';if(t!=='campaigns'){const n=t==='adsets'?sel.campaigns.size:(sel.adsets.size||sel.campaigns.size);if(n)b.textContent+=' · '+n+(t==='ads'&&sel.adsets.size?' ჯგუფისთვის':' კამპანიისთვის');}b.onclick=()=>{tab=t;draw();};tabs.append(b);}
-      let rows;
-      if(tab==='campaigns')rows=camps.filter(c=>c.project===key);
-      else if(tab==='adsets')rows=sets.filter(s=>campIds.has(s.campaign_id)&&(!sel.campaigns.size||sel.campaigns.has(s.campaign_id)));
-      else rows=ads.filter(a=>campIds.has(a.campaign_id)&&(!sel.campaigns.size||sel.campaigns.has(a.campaign_id))&&(!sel.adsets.size||sel.adsets.has(a.adset_id)));
-      const tb=el('table');tb.innerHTML='<thead><tr><th></th><th>'+({campaigns:'კამპანია',adsets:'რეკლამების ჯგუფი',ads:'რეკლამა'}[tab])+'</th><th>მიწოდება</th><th class="r">შედეგი</th><th class="r">ფასი შედეგზე</th><th class="r">ბიუჯეტი</th><th class="r">დახარჯული თანხა</th><th class="r">მოცვა</th><th class="r">ჩვენებები</th><th class="r">სიხშირე</th></tr></thead>';
-      const body=el('tbody');
-      if(tab!=='campaigns'&&(sel.campaigns.size||sel.adsets.size)){const tr=el('tr'),td=el('td');td.colSpan=10;td.append('ფილტრი აქტიურია');const c=el('button','chip','✕ მონიშვნის მოხსნა');c.onclick=()=>{sel.campaigns.clear();sel.adsets.clear();draw();};td.append(c);tr.append(td);body.append(tr);}
-      if(!rows.length){const tr=el('tr'),td=el('td',null,'პერიოდში ხარჯი არ ყოფილა');td.colSpan=10;tr.append(td);body.append(tr);}
-      for(const r of rows){
-        const tr=el('tr');const c0=el('td');
-        if(tab!=='ads'){const cb=el('input');cb.type='checkbox';const s=tab==='campaigns'?sel.campaigns:sel.adsets;cb.checked=s.has(r.id);cb.onchange=()=>{cb.checked?s.add(r.id):s.delete(r.id);if(tab==='campaigns')sel.adsets.clear();draw();};c0.append(cb);}
-        tr.append(c0);
-        const c1=el('td'),nm=el('div','nm');const img=tab==='ads'?imgOf(r.creative_id):tab==='adsets'?topImg(a=>a.adset_id===r.id):topImg(a=>a.campaign_id===r.id);
-        if(img){const i=el('img','th');i.src=img;i.alt='';i.loading='lazy';nm.append(i);}else nm.append(el('span','th','—'));
-        const box=el('span');
-        if(tab!=='ads'){const l=el('button','lnk',r.name);l.type='button';l.onclick=()=>{if(tab==='campaigns'){sel.campaigns.clear();sel.campaigns.add(r.id);sel.adsets.clear();tab='adsets';}else{sel.adsets.clear();sel.adsets.add(r.id);tab='ads';}draw();};box.append(l);
-          const nS=sets.filter(x=>x.campaign_id===r.id).length,nA=ads.filter(x=>(tab==='campaigns'?x.campaign_id:x.adset_id)===r.id).length;box.append(el('span','s2',tab==='campaigns'?nS+' ჯგუფი · '+nA+' რეკლამა':nA+' რეკლამა'));}
-        else{box.append(el('span',null,r.name));const cp=cmap.get(r.campaign_id),as=sets.find(x=>x.id===r.adset_id);box.append(el('span','s2',(cp?cp.name:'')+(as?' › '+as.name:'')));}
-        nm.append(box);c1.append(nm);tr.append(c1);
-        const c2=el('td');c2.append(el('i','dot'+(r.status==='ACTIVE'?' on':'')),st(r.status));tr.append(c2);
-        const num=(a,b)=>{const td=el('td','r num');td.append(a);if(b)td.append(el('span','s2',b));tr.append(td);};
-        num(r.results==null?'—':fi(r.results),r.results==null?'':r.result_label);
-        num(r.cost_per_result==null?'—':fm(r.cost_per_result),r.cost_per_result==null?'':'ერთ '+(r.result_label?r.result_label+'ზე':'შედეგზე'));
-        if(tab==='ads')num('—');else if(r.budget!=null)num(fm(r.budget),r.budget_type==='daily'?'დღიური':'მთლიანი');else num(tab==='campaigns'?'ჯგუფის ბიუჯეტით':'კამპანიის ბიუჯეტით');
-        num(fm(r.spend));num(fi(r.reach));num(fi(r.impressions));num(f2(r.frequency));
-        body.append(tr);
-      }
-      tb.append(body);tw.replaceChildren(tb);
+});
+
+dash.calc('campaigns', {
+  title: 'კამპანიები პროექტის მიხედვით',
+  description: 'სამივე ექაუნთის კამპანიები ერთად, თითოეულს მიწერილი აქვს პროექტი (ჯიქია ან ვარკეთილი).',
+  inputs: ['jikia_acct', 'varketili_acct', 'mixed_acct'],
+  fn: (jikiaAccount, varketiliAccount, figurebi2) => {
+    const varketiliName = /varketil|ვარკეთილ|kupradze|kakheti/i;
+    const labels = {
+      'actions:onsite_conversion.messaging_conversation_started_7d': 'მიმოწერა',
+      'actions:post_engagement': 'პოსტის ჩართულობა',
+      'actions:omni_landing_page_view': 'საიტის გვერდის ნახვა',
+      'actions:like': 'გვერდის მოწონება',
+      'actions:link_click': 'ლინკზე კლიკი',
+      'actions:video_view': 'ვიდეოს ნახვა',
+      'actions:lead': 'ლიდი',
+      'reach': 'მოცვა',
+      'profile_visit_view': 'პროფილის ნახვა',
+      'actions:profile_visit_view': 'პროფილის ნახვა',
+      'actions:onsite_conversion.profile_visit_view': 'პროფილის ნახვა'
+    };
+    const tag = (rows, project) => rows.filter((r) => r.spend > 0).map((r) => ({
+      ...r,
+      project,
+      is_msg: r.result_indicator === 'actions:onsite_conversion.messaging_conversation_started_7d',
+      result_label: labels[r.result_indicator] || r.result_indicator || '',
+      frequency: r.reach ? Math.round(r.impressions / r.reach * 100) / 100 : null
+    }));
+    return [
+      ...tag(jikiaAccount, 'jikia'),
+      ...tag(varketiliAccount, 'varketili'),
+      ...figurebi2.filter((r) => r.spend > 0).flatMap((r) => tag([r], varketiliName.test(r.name) ? 'varketili' : 'jikia'))
+    ].sort((a, b) => b.spend - a.spend);
+  }
+});
+
+dash.calc('result_totals', {
+  title: 'შედეგები მიზნის ტიპის მიხედვით',
+  description: 'თითო პროექტში ყოველი შედეგის ტიპი (სმს, მოწონება, ჩართულობა...) ცალკე ჯამდება, თავისი ხარჯით და ფასით ერთეულზე.',
+  inputs: ['campaigns'],
+  fn: (campaigns) => {
+    const g = new Map();
+    (campaigns || []).forEach((r) => {
+      const label = r.result_label || 'სხვა';
+      const key = r.project + '|' + label;
+      const o = g.get(key) || {key, project: r.project, label, is_msg: !!r.is_msg, results: 0, spend: 0, campaigns: 0};
+      o.results += Number(r.results) || 0;
+      o.spend += Number(r.spend) || 0;
+      o.campaigns += 1;
+      g.set(key, o);
+    });
+    return [...g.values()].map((o) => ({...o, spend: Math.round(o.spend * 100) / 100, cost: o.results ? Math.round(o.spend / o.results * (o.label === 'მოცვა' ? 1000 : 1) * 1000) / 1000 : null, per: o.label === 'მოცვა' ? 1000 : 1}))
+      .sort((a, b) => (b.is_msg - a.is_msg) || (b.spend - a.spend));
+  }
+});
+
+dash.calc('kpi', {
+  title: 'მთავარი მაჩვენებლები პროექტის მიხედვით',
+  description: 'ხარჯის, ჩვენებების, კლიკების და მიმოწერების ჯამი თითოეულ პროექტზე.',
+  inputs: ['campaigns'],
+  fn: (campaigns) => ['jikia', 'varketili'].map((key) => {
+    const rows = (campaigns || []).filter((r) => r.project === key);
+    const sum = (f, rs = rows) => rs.reduce((s, r) => s + (Number(r[f]) || 0), 0);
+    const msg = rows.filter((r) => r.is_msg);
+    const spend = Math.round(sum('spend') * 100) / 100;
+    const impressions = sum('impressions');
+    const clicks = sum('clicks');
+    const conversations = sum('results', msg);
+    const msgSpend = sum('spend', msg);
+    return {
+      key,
+      spend,
+      impressions,
+      clicks,
+      link_clicks: sum('link_clicks'),
+      reach: sum('reach'),
+      frequency: sum('reach') ? Math.round(impressions / sum('reach') * 100) / 100 : null,
+      ctr: impressions ? Math.round(clicks / impressions * 10000) / 100 : null,
+      cpm: impressions ? Math.round(spend / impressions * 100000) / 100 : null,
+      conversations,
+      msg_spend: Math.round(msgSpend * 100) / 100,
+      cost_per_conv: conversations ? Math.round(msgSpend / conversations * 100) / 100 : null,
+      campaigns: rows.length,
+      active: rows.filter((r) => r.status === 'ACTIVE').length
+    };
+  })
+});
+</script>
+<script>
+window.fgFmt = {
+  money: (v) => v == null ? '—' : '$' + d3.format(',.2f')(v),
+  int: (v) => v == null ? '—' : d3.format(',')(Math.round(v)),
+  pct: (v) => v == null ? '—' : d3.format('.2f')(v) + '%'
+};
+
+dash.draw('period', (el) => {
+  const p = dash.params();
+  const f = (s) => { const [y, m, d] = String(s || '').split('-'); return y ? d + '.' + m + '.' + y : '—'; };
+  el.textContent = f(p.since) + ' – ' + f(p.until);
+});
+
+const fgDateField = (key) => (el) => {
+  const p = dash.params();
+  el.max = fgDate.iso(fgDate.today());
+  if (document.activeElement !== el) el.value = p[key] || '';
+  el.onchange = () => {
+    if (!(el.value && el.validity.valid)) return;
+    const cur = dash.params();
+    let since = key === 'since' ? el.value : cur.since;
+    let until = key === 'until' ? el.value : cur.until;
+    if (since > until) { const t = since; since = until; until = t; }
+    dash.setParams({since, until});
+  };
+  el.onblur = () => { el.value = dash.params()[key] || ''; };
+};
+dash.draw('date-since', fgDateField('since'));
+dash.draw('date-until', fgDateField('until'));
+
+dash.draw('kpi', (el) => {
+  const k = dash.data('kpi');
+  const ok = k.status === 'ok' && Array.isArray(k.data);
+  el.classList.toggle('dash-skeleton', k.status === 'loading');
+  if (!ok) { el.textContent = '—'; return; }
+  const key = (el.dataset.where || '').split('=')[1];
+  const row = k.data.find((r) => r.key === key);
+  const f = el.dataset.field;
+  const v = row ? row[f] : null;
+  const fmt = ['spend', 'cost_per_conv', 'cpm', 'msg_spend'].includes(f) ? fgFmt.money : f === 'ctr' ? fgFmt.pct : f === 'frequency' ? (x) => x == null ? '—' : d3.format('.2f')(x) : fgFmt.int;
+  el.textContent = fmt(v);
+});
+
+dash.draw('result-totals', (el) => {
+  const d = dash.data('result_totals');
+  el.classList.toggle('dash-skeleton', d.status === 'loading');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { el.textContent = d.status === 'loading' ? '' : '—'; return; }
+  const rows = d.data.filter((r) => r.project === el.dataset.project);
+  if (!rows.length) { el.textContent = 'ამ პერიოდში ხარჯი არ არის.'; return; }
+  const money3 = (v) => v == null ? '—' : '$' + d3.format(v < 1 ? ',.3f' : ',.2f')(v);
+  rows.forEach((r) => {
+    const card = document.createElement('div');
+    card.className = 'fg-rt-card' + (r.is_msg ? ' fg-rt-msg' : '');
+    const w = 'key=' + r.key;
+    const unit = r.is_msg ? 'სმს (მიმოწერა)' : r.label;
+    card.innerHTML = '<span class="fg-rt-label"></span><span class="fg-rt-val" data-source="result_totals" data-field="results"></span>' +
+      '<span class="fg-rt-foot">' + (r.per === 1000 ? 'ფასი 1000 ადამიანზე' : 'ფასი ერთზე') + ': <b data-source="result_totals" data-field="cost"></b></span>' +
+      '<span class="fg-rt-foot">ხარჯი: <span data-source="result_totals" data-field="spend"></span> · <span class="fg-rt-n"></span></span>';
+    card.querySelector('.fg-rt-label').textContent = unit;
+    card.querySelectorAll('[data-source]').forEach((s) => s.dataset.where = w);
+    card.querySelector('[data-field="results"]').textContent = fgFmt.int(r.results);
+    card.querySelector('[data-field="cost"]').textContent = money3(r.cost);
+    card.querySelector('[data-field="spend"]').textContent = fgFmt.money(r.spend);
+    card.querySelector('.fg-rt-n').textContent = r.campaigns + ' კამპანია';
+    el.appendChild(card);
+  });
+});
+
+dash.draw('cheaper', (el) => {
+  const k = dash.data('kpi');
+  el.classList.toggle('dash-skeleton', k.status === 'loading');
+  if (k.status !== 'ok' || !Array.isArray(k.data)) { el.textContent = '—'; return; }
+  const j = k.data.find((r) => r.key === 'jikia');
+  const v = k.data.find((r) => r.key === 'varketili');
+  if (!j || !v || j.cost_per_conv == null || v.cost_per_conv == null) { el.textContent = '—'; return; }
+  el.textContent = j.cost_per_conv < v.cost_per_conv ? 'ჯიქიაზე' : j.cost_per_conv > v.cost_per_conv ? 'ვარკეთილზე' : 'ორივეზე თანაბრად';
+});
+
+document.querySelectorAll('.fg-sw-msg').forEach((s) => { s.style.background = dash.colors[0]; });
+document.querySelectorAll('.fg-sw-other').forEach((s) => { s.style.background = 'var(--cds-chart-muted)'; });
+
+window.fgSel = window.fgSel || {};
+const fgSelOf = (proj) => (window.fgSel[proj] = window.fgSel[proj] || {campaigns: new Set(), adsets: new Set()});
+const fgShowTab = (proj, tab) => {
+  for (const panel of document.querySelectorAll('.fg-am')) {
+    if (panel.dataset.project !== proj) continue;
+    for (const b of panel.querySelectorAll('.fg-tab')) { const on = b.dataset.tab === tab; b.classList.toggle('fg-tab-on', on); b.setAttribute('aria-selected', String(on)); }
+    for (const pane of panel.querySelectorAll('.fg-tabpane')) pane.hidden = pane.dataset.pane !== tab;
+  }
+};
+for (const panel of document.querySelectorAll('.fg-am')) {
+  for (const b of panel.querySelectorAll('.fg-tab')) b.addEventListener('click', () => fgShowTab(panel.dataset.project, b.dataset.tab));
+}
+const fgRedraw = () => { dash.draw('am-rows'); dash.draw('tablabel'); };
+
+dash.draw('tablabel', (el) => {
+  const sel = fgSelOf(el.dataset.project);
+  if (el.dataset.level === 'adsets') el.textContent = sel.campaigns.size ? ' · ' + sel.campaigns.size + ' კამპანიისთვის' : '';
+  else el.textContent = sel.adsets.size ? ' · ' + sel.adsets.size + ' ჯგუფისთვის' : sel.campaigns.size ? ' · ' + sel.campaigns.size + ' კამპანიისთვის' : '';
+});
+
+dash.draw('am-rows', (tbody) => {
+  const proj = tbody.dataset.project, level = tbody.dataset.level;
+  const sel = fgSelOf(proj);
+  const c = dash.data('campaigns'), st = dash.data('adsets'), a = dash.data('ads');
+  tbody.replaceChildren();
+  const msg = (text) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 10; td.className = 'fg-fail'; td.textContent = text; tr.appendChild(td); tbody.appendChild(tr); };
+  const src = level === 'campaigns' ? c : level === 'adsets' ? st : a;
+  if (c.status === 'loading' || src.status === 'loading') { msg('იტვირთება…'); return; }
+  if (c.status !== 'ok' || src.status !== 'ok' || !Array.isArray(src.data)) { if (src.status === 'error' || c.status === 'error') msg('ვერ ჩაიტვირთა'); return; }
+  const campIds = new Set(c.data.filter((x) => x.project === proj).map((x) => x.id));
+  const sets = st.status === 'ok' && Array.isArray(st.data) ? st.data : [];
+  const ads = a.status === 'ok' && Array.isArray(a.data) ? a.data : [];
+  let rows;
+  if (level === 'campaigns') rows = c.data.filter((x) => x.project === proj);
+  else if (level === 'adsets') rows = sets.filter((x) => campIds.has(x.campaign_id) && (!sel.campaigns.size || sel.campaigns.has(x.campaign_id)));
+  else rows = ads.filter((x) => campIds.has(x.campaign_id) && (!sel.campaigns.size || sel.campaigns.has(x.campaign_id)) && (!sel.adsets.size || sel.adsets.has(x.adset_id)));
+  const thumbs = window.fgThumbs || {imgs: {}, map: {}};
+  const imgOf = (cid) => { const k = cid && thumbs.map[cid]; return k && thumbs.imgs[k] ? thumbs.imgs[k] : null; };
+  const topImg = (pred) => { const x = ads.find((ad) => pred(ad) && imgOf(ad.creative_id)); return x ? imgOf(x.creative_id) : null; };
+  const statusText = (s) => s === 'ACTIVE' ? 'აქტიური' : s === 'PAUSED' ? 'გამორთული' : s === 'CAMPAIGN_PAUSED' ? 'კამპანია გამორთულია' : s === 'ADSET_PAUSED' ? 'ჯგუფი გამორთულია' : s === 'WITH_ISSUES' ? 'პრობლემით' : s === 'ARCHIVED' ? 'დაარქივებული' : s === 'IN_PROCESS' ? 'მუშავდება' : (s || '');
+  const dsName = level === 'campaigns' ? 'campaigns' : level;
+  if (level !== 'campaigns' && (sel.campaigns.size || sel.adsets.size)) {
+    const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 10;
+    const bar = document.createElement('div'); bar.className = 'fg-selbar';
+    const t = document.createElement('span'); t.textContent = 'ფილტრი: ' + (sel.campaigns.size ? sel.campaigns.size + ' კამპანია' : '') + (sel.campaigns.size && sel.adsets.size && level === 'ads' ? ', ' : '') + (sel.adsets.size && level === 'ads' ? sel.adsets.size + ' ჯგუფი' : '');
+    const clr = document.createElement('button'); clr.type = 'button'; clr.className = 'fg-chip'; clr.textContent = '✕ მონიშვნის მოხსნა';
+    clr.onclick = () => { sel.campaigns.clear(); sel.adsets.clear(); fgRedraw(); };
+    bar.append(t, clr); td.appendChild(bar); tr.appendChild(td); tbody.appendChild(tr);
+  }
+  if (!rows.length) { msg('არჩეულ პერიოდში ხარჯი არ ყოფილა'); return; }
+  for (const r of rows) {
+    const tr = document.createElement('tr');
+    const mark = (el, field) => { el.dataset.source = dsName; el.dataset.field = field; el.dataset.where = 'id=' + encodeURIComponent(r.id); return el; };
+    // checkbox
+    const ctd = document.createElement('td');
+    if (level !== 'ads') {
+      const cb = document.createElement('input'); cb.type = 'checkbox';
+      const set = level === 'campaigns' ? sel.campaigns : sel.adsets;
+      cb.checked = set.has(r.id); cb.setAttribute('aria-label', 'მონიშვნა: ' + r.name);
+      cb.onchange = () => { if (cb.checked) set.add(r.id); else set.delete(r.id); if (level === 'campaigns') sel.adsets.clear(); fgRedraw(); };
+      ctd.appendChild(cb);
     }
-    draw();return p;
+    tr.appendChild(ctd);
+    // name
+    const ntd = document.createElement('td'); const nw = document.createElement('div'); nw.className = 'fg-am-name';
+    const img = level === 'ads' ? imgOf(r.creative_id) : level === 'adsets' ? topImg((ad) => ad.adset_id === r.id) : topImg((ad) => ad.campaign_id === r.id);
+    if (img) { const i = document.createElement('img'); i.className = 'fg-thumb' + (level === 'ads' ? '' : ' fg-thumb-camp'); i.src = img; i.alt = r.name; nw.appendChild(i); }
+    else { const ph = document.createElement('span'); ph.className = 'fg-thumb fg-thumb-empty' + (level === 'ads' ? '' : ' fg-thumb-camp'); ph.textContent = '—'; nw.appendChild(ph); }
+    const nbox = document.createElement('span');
+    if (level !== 'ads') {
+      const link = document.createElement('button'); link.type = 'button'; link.className = 'fg-link'; link.textContent = r.name;
+      link.onclick = () => {
+        if (level === 'campaigns') { sel.campaigns.clear(); sel.campaigns.add(r.id); sel.adsets.clear(); fgRedraw(); fgShowTab(proj, 'adsets'); }
+        else { sel.adsets.clear(); sel.adsets.add(r.id); fgRedraw(); fgShowTab(proj, 'ads'); }
+      };
+      nbox.appendChild(link);
+      const cnt = document.createElement('span'); cnt.className = 'fg-sub2';
+      const nSets = sets.filter((x) => x.campaign_id === r.id).length, nAds = ads.filter((x) => (level === 'campaigns' ? x.campaign_id : x.adset_id) === r.id).length;
+      cnt.textContent = level === 'campaigns' ? nSets + ' ჯგუფი · ' + nAds + ' რეკლამა' : nAds + ' რეკლამა';
+      nbox.appendChild(cnt);
+    } else {
+      const nm = document.createElement('span'); nm.textContent = r.name; nbox.appendChild(nm);
+      const parent = sets.find((x) => x.id === r.adset_id); const camp = c.data.find((x) => x.id === r.campaign_id);
+      const sub = document.createElement('span'); sub.className = 'fg-sub2'; sub.textContent = (camp ? camp.name : '') + (parent ? ' › ' + parent.name : ''); nbox.appendChild(sub);
+    }
+    nw.appendChild(nbox); ntd.appendChild(nw); tr.appendChild(ntd);
+    // delivery
+    const dtd = document.createElement('td'); const dv = document.createElement('span'); dv.className = 'fg-deliv';
+    const dot = document.createElement('i'); dot.className = 'fg-dot' + (r.status === 'ACTIVE' ? ' fg-on' : '');
+    const dl = document.createElement('span'); dl.textContent = statusText(r.status); dv.append(dot, dl); dtd.appendChild(dv); tr.appendChild(dtd);
+    // results
+    const num = (field, text, subText) => {
+      const td = document.createElement('td'); td.className = 'fg-num';
+      const v = document.createElement('span'); v.textContent = text; mark(v, field); td.appendChild(v);
+      if (subText) { const s = document.createElement('span'); s.className = 'fg-sub2'; s.textContent = subText; td.appendChild(s); }
+      tr.appendChild(td);
+    };
+    num('results', r.results == null ? '—' : fgFmt.int(r.results), r.results == null ? '' : r.result_label);
+    num('cost_per_result', r.cost_per_result == null ? '—' : fgFmt.money(r.cost_per_result), r.cost_per_result == null ? '' : 'ერთ ' + (r.result_label ? r.result_label + 'ზე' : 'შედეგზე'));
+    // budget
+    const btd = document.createElement('td'); btd.className = 'fg-num';
+    if (level === 'ads') btd.textContent = '—';
+    else if (r.budget != null) { const v = document.createElement('span'); v.textContent = fgFmt.money(r.budget); mark(v, 'budget'); const s = document.createElement('span'); s.className = 'fg-sub2'; s.textContent = r.budget_type === 'daily' ? 'დღიური' : 'მთლიანი'; btd.append(v, s); }
+    else btd.textContent = level === 'campaigns' ? 'ჯგუფის ბიუჯეტით' : 'კამპანიის ბიუჯეტით';
+    tr.appendChild(btd);
+    num('spend', fgFmt.money(r.spend));
+    num('reach', fgFmt.int(r.reach));
+    num('impressions', fgFmt.int(r.impressions));
+    num('frequency', r.frequency == null ? '—' : d3.format('.2f')(r.frequency));
+    tbody.appendChild(tr);
   }
+});
+
+for (const panel of document.querySelectorAll('.fg-cv')) {
+  for (const b of panel.querySelectorAll('.fg-cvtab')) b.addEventListener('click', () => {
+    for (const x of panel.querySelectorAll('.fg-cvtab')) { const on = x === b; x.classList.toggle('fg-tab-on', on); x.setAttribute('aria-selected', String(on)); }
+    for (const pane of panel.querySelectorAll('.fg-cvpane')) pane.hidden = pane.dataset.cvpane !== b.dataset.cv;
+  });
 }
-})();
+
+dash.draw('bars', (el) => {
+  const c = dash.data('campaigns');
+  el.replaceChildren();
+  if (c.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+  el.classList.remove('dash-skeleton');
+  const say = (t) => { const p = document.createElement('div'); p.className = 'fg-fail'; p.textContent = t; el.appendChild(p); };
+  if (c.status === 'error') { say('ვერ ჩაიტვირთა'); return; }
+  if (c.status !== 'ok' || !Array.isArray(c.data)) return;
+  const rows = c.data.filter((r) => r.project === el.dataset.project);
+  if (!rows.length) { say('ამ პერიოდში ხარჯი არ ყოფილა'); return; }
+  const typeOf = (r) => r.is_msg ? 'მიმოწერა (სმს)' : (r.result_label || 'სხვა');
+  const types = [...new Set(rows.map(typeOf))].sort((a, b) => (b === 'მიმოწერა (სმს)') - (a === 'მიმოწერა (სმს)'));
+  const fixed = {'ლინკზე კლიკი': '#0891b2', 'ვიდეოს ნახვა': '#b45309', 'საიტის გვერდის ნახვა': '#0f766e', 'გვერდის მოწონება': '#7c3aed', 'მოცვა': '#2563eb', 'პროფილის ნახვა': '#be185d', 'პოსტის ჩართულობა': '#4d7c0f'};
+  const spare = ['#0891b2', '#64748b', '#9333ea', '#15803d'];
+  const colorOf = (t) => t === 'მიმოწერა (სმს)' ? dash.colors[0] : (fixed[t] || spare[types.indexOf(t) % spare.length]);
+  const spendColor = 'var(--color-fg-muted)';
+  const maxSpend = d3.max(rows, (r) => r.spend) || 1;
+  const maxBy = {}; rows.forEach((r) => { const t = typeOf(r); maxBy[t] = Math.max(maxBy[t] || 0, Number(r.results) || 0); });
+  const legend = document.createElement('div'); legend.className = 'fg-bf-legend';
+  const sw = (color, text) => { const s = document.createElement('span'); const i = document.createElement('i'); i.className = 'fg-sw'; i.style.background = color; s.append(i, document.createTextNode(text)); legend.appendChild(s); };
+  sw(spendColor, 'დახარჯული თანხა');
+  types.forEach((t) => sw(colorOf(t), 'შედეგი: ' + t));
+  el.appendChild(legend);
+  const wrap = document.createElement('div'); wrap.className = 'fg-bf';
+  const head = document.createElement('div'); head.className = 'fg-bf-head';
+  [['fg-bf-hl', 'დახარჯული თანხა'], ['fg-bf-hn', 'კამპანია'], ['fg-bf-hr', 'შედეგი · ფასი ერთზე']].forEach(([cl, t]) => { const s = document.createElement('span'); s.className = cl; s.textContent = t; head.appendChild(s); });
+  wrap.appendChild(head);
+  const BAR = 60;
+  for (const r of rows) {
+    const row = document.createElement('div'); row.className = 'fg-bf-row';
+    const where = 'id=' + encodeURIComponent(r.id);
+    const l = document.createElement('div'); l.className = 'fg-bf-l';
+    const lb = document.createElement('i'); lb.className = 'fg-bf-bar'; lb.style.background = spendColor; lb.style.width = (r.spend / maxSpend * BAR) + '%';
+    const lv = document.createElement('span'); lv.className = 'fg-bf-val'; lv.textContent = fgFmt.money(r.spend);
+    lv.dataset.source = 'campaigns'; lv.dataset.field = 'spend'; lv.dataset.where = where;
+    l.append(lb, lv);
+    const n = document.createElement('div'); n.className = 'fg-bf-n';
+    const nm = document.createElement('span'); nm.textContent = r.name; nm.title = r.name;
+    const st = document.createElement('span'); st.className = 'fg-sub2'; st.textContent = r.status === 'ACTIVE' ? '● აქტიური' : '○ შეჩერებული';
+    n.append(nm, st);
+    const rt = document.createElement('div'); rt.className = 'fg-bf-r';
+    const t = typeOf(r);
+    const rb = document.createElement('i'); rb.className = 'fg-bf-bar'; rb.style.background = colorOf(t);
+    rb.style.width = (r.results ? r.results / (maxBy[t] || 1) * BAR : 0) + '%';
+    const rv = document.createElement('span'); rv.className = 'fg-bf-val';
+    const num = document.createElement('span'); num.textContent = r.results == null ? '—' : fgFmt.int(r.results) + ' ' + (r.is_msg ? 'სმს' : r.result_label);
+    num.dataset.source = 'campaigns'; num.dataset.field = 'results'; num.dataset.where = where;
+    const sm = document.createElement('small');
+    if (r.results) {
+      const per = r.result_label === 'მოცვა' ? 1000 : 1;
+      const cost = r.spend / r.results * per;
+      sm.textContent = '$' + d3.format(cost < 1 ? ',.3f' : ',.2f')(cost) + (per === 1000 ? ' / 1000 ადამიანზე' : ' ერთზე');
+    }
+    rv.append(num, sm);
+    rt.append(rb, rv);
+    row.append(l, n, rt);
+    wrap.appendChild(row);
+  }
+  el.appendChild(wrap);
+});
+
+dash.draw('best-ads', (el) => {
+  const a = dash.data('ads'), c = dash.data('campaigns');
+  el.replaceChildren();
+  const say = (t) => { const p = document.createElement('div'); p.className = 'fg-fail'; p.textContent = t; el.appendChild(p); };
+  if (a.status === 'loading' || c.status === 'loading') { el.classList.add('dash-skeleton'); return; }
+  el.classList.remove('dash-skeleton');
+  if (a.status !== 'ok' || c.status !== 'ok' || !Array.isArray(a.data) || !Array.isArray(c.data)) { if (a.status === 'error' || c.status === 'error') say('ვერ ჩაიტვირთა'); return; }
+  const camps = new Map(c.data.filter((x) => x.project === el.dataset.project).map((x) => [x.id, x]));
+  const rows = a.data.filter((x) => camps.has(x.campaign_id) && x.result_indicator === 'actions:onsite_conversion.messaging_conversation_started_7d' && x.results > 0)
+    .sort((x, y) => y.results - x.results).slice(0, 10);
+  if (!rows.length) { say('ამ პერიოდში მიმოწერის მქონე რეკლამა არ არის'); return; }
+  const thumbs = window.fgThumbs || {imgs: {}, map: {}};
+  const imgOf = (cid) => { const k = cid && thumbs.map[cid]; return k && thumbs.imgs[k] ? thumbs.imgs[k] : null; };
+  const max = rows[0].results;
+  rows.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'fg-best-row';
+    const rank = document.createElement('span'); rank.className = 'fg-best-rank'; rank.textContent = i + 1;
+    let th;
+    const src = imgOf(r.creative_id);
+    if (src) { th = document.createElement('img'); th.src = src; th.alt = r.name; th.className = 'fg-thumb'; }
+    else { th = document.createElement('span'); th.className = 'fg-thumb fg-thumb-empty'; th.textContent = '—'; }
+    const nm = document.createElement('div'); nm.className = 'fg-best-name';
+    const t1 = document.createElement('span'); t1.textContent = r.name; t1.title = r.name;
+    const t2 = document.createElement('span'); t2.className = 'fg-sub2'; t2.textContent = camps.get(r.campaign_id).name;
+    nm.append(t1, t2);
+    const bar = document.createElement('div'); bar.className = 'fg-best-bar';
+    const b = document.createElement('i'); b.style.background = dash.colors[0]; b.style.width = (r.results / max * 70) + '%';
+    const v = document.createElement('span'); v.className = 'fg-best-num';
+    const vn = document.createElement('span'); vn.textContent = fgFmt.int(r.results);
+    vn.dataset.source = 'ads'; vn.dataset.field = 'results'; vn.dataset.where = 'id=' + encodeURIComponent(r.id);
+    const vs = document.createElement('small'); vs.textContent = 'სმს';
+    v.append(vn, vs);
+    bar.append(b, v);
+    row.append(rank, th, nm, bar);
+    el.appendChild(row);
+  });
+});
+
 </script>
 <script>
 // Funnel stream from the cerebro.ge home page: leads enter wide on the left and narrow through
