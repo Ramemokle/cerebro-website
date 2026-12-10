@@ -265,11 +265,13 @@ body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg)
       <label class="fg-date-label">დან <input type="date" class="fg-date" data-draw="date-since" aria-label="პერიოდის დასაწყისი"></label>
       <label class="fg-date-label">მდე <input type="date" class="fg-date" data-draw="date-until" aria-label="პერიოდის დასასრული"></label>
       <div class="fg-presets">
+        <button type="button" class="fg-preset" data-preset="1">გუშინ (1 დღე)</button>
         <button type="button" class="fg-preset" data-preset="7">7 დღე</button>
         <button type="button" class="fg-preset" data-preset="14">14 დღე</button>
         <button type="button" class="fg-preset" data-preset="30">30 დღე</button>
         <button type="button" class="fg-preset" data-preset="month">ეს თვე</button>
         <button type="button" class="fg-preset" data-preset="prev">წინა თვე</button>
+        <button type="button" class="fg-preset" data-preset="all">მთელი ისტორია</button>
       </div>
       <span class="fg-range-note" id="fg-range-note"></span>
     </div>
@@ -375,7 +377,7 @@ body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg)
       <li>„დაწყებული მიმოწერა" — Meta-ს მეტრიკა „Messaging conversations started" (7 დღის ფანჯარა), მხოლოდ მესიჯის კამპანიებიდან.</li>
       <li>ჩვენებები და კლიკები კამპანიების ჯამია. „მოცვა (კამპანიების ჯამი)“ კამპანიების მოცვის მარტივი ჯამია — რეალური უნიკალური ადამიანების რიცხვი შეიძლება ნაკლები იყოს, რადგან ერთი ადამიანი რამდენიმე კამპანიამ შეიძლება ნახოს. საშუალო სიხშირეც ამ ჯამიდან არის დათვლილი.</li>
       <li>ნაჩვენებია მხოლოდ კამპანიები და რეკლამები, რომლებმაც არჩეულ პერიოდში თანხა დახარჯეს. სიხშირე = ჩვენებები ÷ მოცვა.</li>
-      <li>სწრაფი ღილაკები (7, 14, 30 დღე, ეს თვე, წინა თვე) Meta-ს ზუსტ პერიოდებს აჩვენებს, მოცვის ჩათვლით; ნაგულისხმევად ჩანს ბოლო 30 დღე (დღევანდელის გარეშე). კალენდრით ნებისმიერი პერიოდი შეგიძლიათ აირჩიოთ 2024 წლის 16 თებერვლიდან — მაშინ ციფრები დღიური მონაცემების ჯამია და მოცვა/სიხშირე არ ითვლება. Meta-ს მიმოწერის მეტრიკა 7-დღიანი ფანჯრით ითვლება, ამიტომ ბოლო დღეების ციფრები შეიძლება ოდნავ გაიზარდოს.</li>
+      <li>სწრაფი ღილაკები (გუშინ, 7, 14, 30 დღე, ეს თვე, წინა თვე, მთელი ისტორია) Meta-ს ზუსტ პერიოდებს აჩვენებს, მოცვის ჩათვლით; ნაგულისხმევად ჩანს ბოლო 30 დღე (დღევანდელის გარეშე). კალენდრით ნებისმიერი პერიოდი შეგიძლიათ აირჩიოთ 2024 წლის 16 თებერვლიდან — მაშინ ციფრები დღიური მონაცემების ჯამია და მოცვა/სიხშირე არ ითვლება. Meta-ს მიმოწერის მეტრიკა 7-დღიანი ფანჯრით ითვლება, ამიტომ ბოლო დღეების ციფრები შეიძლება ოდნავ გაიზარდოს.</li>
       <li>მონაცემები და რეკლამის სურათები (thumbnail) ყოველ დილით ავტომატურად ახლდება Meta-დან. სურათი აქვს ბოლო პერიოდის რეკლამებს და ყველა დროის ყველაზე დიდი ხარჯის 150 რეკლამას; დანარჩენებთან „—“ ჩანს. კამპანიისა და რეკლამების ჯგუფის გვერდით ჩანს მათი ყველაზე დიდი ხარჯის მქონე რეკლამის სურათი.</li>
     </ul>
   </details>
