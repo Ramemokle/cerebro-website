@@ -11,7 +11,7 @@ data.json holds:
   meta     - names, statuses, budgets, parents of campaigns / ad sets / ads
   thumbs   - small ad thumbnails as data URLs (Meta's thumbnail URLs expire)
 """
-import base64, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import base64, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 
 GRAPH = 'https://graph.facebook.com/v25.0'
@@ -76,6 +76,12 @@ def get(path, params):
                 except ValueError:
                     code = None
                 if 'reduce the amount of data' in body:
+                    m = re.search(r'([?&]limit=)(\d+)', url)
+                    if m and int(m.group(2)) > 25:
+                        smaller = max(25, int(m.group(2)) // 4)
+                        print(f'{path}: too much data per page, asking for {smaller} at a time')
+                        url = url[:m.start(2)] + str(smaller) + url[m.end(2):]
+                        continue
                     raise MetaError(f'Meta API error {e.code} on {path}: {body[:500]}')
                 if code in RATE_CODES and attempt < 7:
                     print(f'rate limit (code {code}) on {path}, waiting {5 * (attempt + 1)} min')
@@ -111,9 +117,26 @@ BY_OBJECTIVE = {
     'VIDEO_VIEWS': ['video_view'], 'POST_ENGAGEMENT': ['post_engagement'], 'PAGE_LIKES': ['like'],
 }
 REACH_OBJECTIVES = {'OUTCOME_AWARENESS', 'REACH', 'BRAND_AWARENESS'}
+# Ads Manager counts "Results" by each ad set's performance goal (optimization_goal), not the campaign objective:
+# a post campaign that also brought a few messages is still counted as post engagement there.
+BY_GOAL = {
+    'CONVERSATIONS': ('actions:' + MSG, [MSG]),
+    'POST_ENGAGEMENT': ('actions:post_engagement', ['post_engagement']),
+    'ENGAGED_USERS': ('actions:post_interaction_gross', ['post_interaction_gross', 'post_engagement']),
+    'PAGE_LIKES': ('actions:like', ['like']),
+    'LINK_CLICKS': ('actions:link_click', ['link_click']),
+    'LANDING_PAGE_VIEWS': ('actions:omni_landing_page_view', ['omni_landing_page_view', 'landing_page_view']),
+    'PROFILE_VISIT': ('profile_visit_view', ['profile_visit_view', 'onsite_conversion.profile_visit_view', 'ig_profile_visit']),
+    'VISIT_INSTAGRAM_PROFILE': ('profile_visit_view', ['profile_visit_view', 'onsite_conversion.profile_visit_view', 'ig_profile_visit']),
+    'THRUPLAY': ('actions:video_view', ['video_view']),
+    'TWO_SECOND_CONTINUOUS_VIDEO_VIEWS': ('actions:video_view', ['video_view']),
+    'LEAD_GENERATION': ('actions:lead', ['lead', 'onsite_conversion.lead_grouped']),
+    'QUALITY_LEAD': ('actions:lead', ['lead', 'onsite_conversion.lead_grouped']),
+    'OFFSITE_CONVERSIONS': ('actions:offsite_conversion.fb_pixel_purchase', ['offsite_conversion.fb_pixel_purchase', 'purchase']),
+}
 
 
-def objective_result(row, objective=None):
+def objective_result(row, objective=None, goal=None):
     """(indicator, value) like Ads Manager's Results column."""
     res = row.get('objective_results') or []
     if isinstance(res, dict):
@@ -124,9 +147,14 @@ def objective_result(row, objective=None):
         val = num(vals[0].get('value')) if isinstance(vals, list) and vals else num(r.get('value'))
         if ind:
             return ind, val
-    if objective in REACH_OBJECTIVES:
-        return 'reach', num(row.get('reach'))
     acts = {a.get('action_type'): num(a.get('value')) for a in row.get('actions') or []}
+    if goal == 'REACH' or (goal is None and objective in REACH_OBJECTIVES):
+        return 'reach', num(row.get('reach'))
+    if goal == 'IMPRESSIONS':
+        return 'impressions', num(row.get('impressions'))
+    if goal in BY_GOAL:
+        ind, types = BY_GOAL[goal]
+        return ind, next((acts[t] for t in types if acts.get(t)), None)
     for t in BY_OBJECTIVE.get(objective, [MSG, 'link_click', 'post_engagement']):
         if acts.get(t):
             return 'actions:' + t, acts[t]
@@ -151,9 +179,9 @@ for acct in ACCOUNTS:
     for c in get(f'{act}/campaigns', {'fields': 'id,name,effective_status,objective,daily_budget,lifetime_budget', 'limit': 500}):
         b, bt = budget(c)
         meta['campaigns'][c['id']] = dict(account=acct, name=c.get('name'), status=c.get('effective_status'), objective=c.get('objective'), budget=b, budget_type=bt)
-    for s in get(f'{act}/adsets', {'fields': 'id,name,campaign_id,effective_status,daily_budget,lifetime_budget', 'limit': 500}):
+    for s in get(f'{act}/adsets', {'fields': 'id,name,campaign_id,effective_status,daily_budget,lifetime_budget,optimization_goal', 'limit': 500}):
         b, bt = budget(s)
-        meta['adsets'][s['id']] = dict(account=acct, name=s.get('name'), status=s.get('effective_status'), campaign_id=s.get('campaign_id'), budget=b, budget_type=bt)
+        meta['adsets'][s['id']] = dict(account=acct, name=s.get('name'), status=s.get('effective_status'), campaign_id=s.get('campaign_id'), budget=b, budget_type=bt, goal=s.get('optimization_goal'))
     for a in get(f'{act}/ads', {'fields': 'id,name,campaign_id,adset_id,effective_status,creative{id,thumbnail_url}', 'limit': 500}):
         cid = (a.get('creative') or {}).get('id')
         if cid and (a.get('creative') or {}).get('thumbnail_url'):
@@ -164,18 +192,32 @@ def objective_of(r):
     return meta['campaigns'].get(r.get('campaign_id'), {}).get('objective')
 
 
+campaign_goals = {}
+for sid, sm in meta['adsets'].items():
+    if sm.get('goal'):
+        campaign_goals.setdefault(sm['campaign_id'], []).append(sm['goal'])
+
+
+def goal_of(r):
+    sid = r.get('adset_id')
+    if sid and meta['adsets'].get(sid, {}).get('goal'):
+        return meta['adsets'][sid]['goal']
+    goals = campaign_goals.get(r.get('campaign_id')) or []
+    return max(set(goals), key=goals.count) if goals else None
+
+
 LEVELS = (('campaign', 'campaigns'), ('adset', 'adsets'), ('ad', 'ads'))
 INS = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,cpm,actions'
 
 
 def fields(level, rest):
     # campaign_id is needed for the objective; at campaign level it is already the id field
-    return f'{level}_id,' + ('' if level == 'campaign' else 'campaign_id,') + rest
+    return f'{level}_id,' + ('' if level == 'campaign' else 'campaign_id,') + ('adset_id,' if level == 'ad' else '') + rest
 
 
 def row_from(level, r, acct):
     spend = num(r.get('spend')) or 0
-    ind, val = objective_result(r, objective_of(r))
+    ind, val = objective_result(r, objective_of(r), goal_of(r))
     out = dict(id=r[f'{level}_id'], account=acct, spend=round(spend, 2),
                impressions=num(r.get('impressions')) or 0, reach=num(r.get('reach')) or 0,
                result_indicator=ind, results=val,
@@ -283,7 +325,7 @@ for level, key in LEVELS:
             indicators.append(ind)
         daily[key].append([row[0], day_ix[day]] + row[2:6] + [indicators.index(ind) if ind else -1, row[7]])
     for r in raw[key]:
-        ind, val = objective_result(r, objective_of(r))
+        ind, val = objective_result(r, objective_of(r), goal_of(r))
         if ind == 'reach':
             val = 0          # reach is not additive across days
         if ind and ind not in indicators:
