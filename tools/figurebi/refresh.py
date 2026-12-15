@@ -127,6 +127,7 @@ BY_GOAL = {
     'LINK_CLICKS': ('actions:link_click', ['link_click']),
     'LANDING_PAGE_VIEWS': ('actions:omni_landing_page_view', ['omni_landing_page_view', 'landing_page_view']),
     'PROFILE_VISIT': ('profile_visit_view', ['profile_visit_view', 'onsite_conversion.profile_visit_view', 'ig_profile_visit']),
+    'PROFILE_AND_PAGE_ENGAGEMENT': ('profile_visit_view', ['profile_visit_view', 'onsite_conversion.profile_visit_view', 'ig_profile_visit']),
     'VISIT_INSTAGRAM_PROFILE': ('profile_visit_view', ['profile_visit_view', 'onsite_conversion.profile_visit_view', 'ig_profile_visit']),
     'THRUPLAY': ('actions:video_view', ['video_view']),
     'TWO_SECOND_CONTINUOUS_VIDEO_VIEWS': ('actions:video_view', ['video_view']),
