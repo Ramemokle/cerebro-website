@@ -277,7 +277,7 @@ fetch_from = hist_start
 try:
     with open(OUT, encoding='utf-8') as f:
         prev = json.load(f).get('daily') or {}
-    if prev.get('days') and prev.get('since') == hist_start.isoformat():
+    if prev.get('days') and prev.get('since') == hist_start.isoformat() and prev.get('results_rule') == 'adset_goal':
         cut = max(hist_start, datetime.fromisoformat(prev['until']).date() - timedelta(days=28))
         pdays, pind = prev['days'], prev.get('indicators', [])
         for key in kept:
@@ -316,7 +316,7 @@ d1 = datetime.fromisoformat(all_days[-1]).date() if all_days else d0
 days = [(d0 + timedelta(days=i)).isoformat() for i in range((d1 - d0).days + 1)]
 day_ix = {d: i for i, d in enumerate(days)}
 indicators = []
-daily = {'since': days[0], 'until': days[-1], 'ads_since': ads_since.isoformat(), 'days': days, 'indicators': indicators,
+daily = {'since': days[0], 'until': days[-1], 'ads_since': ads_since.isoformat(), 'results_rule': 'adset_goal', 'days': days, 'indicators': indicators,
          'cols': ['id', 'day', 'spend', 'impressions', 'clicks', 'link_clicks', 'indicator', 'results'],
          'campaigns': [], 'adsets': [], 'ads': []}
 for level, key in LEVELS:
