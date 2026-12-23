@@ -248,8 +248,8 @@ for preset in PRESETS:
     for acct in ACCOUNTS:
         for level, key in LEVELS:
             for r in get(f'act_{acct}/insights', {'level': level, 'date_preset': preset, 'fields': fields(level, INS), 'limit': 500}):
-                if (num(r.get('spend')) or 0) <= 0:
-                    continue
+                if (num(r.get('spend')) or 0) <= 0 and not r.get('actions'):
+                    continue      # keep $0 rows that still got results: Ads Manager counts them too
                 p['since'], p['until'] = r.get('date_start', p['since']), r.get('date_stop', p['until'])
                 p[key].append(row_from(level, r, acct))
                 if level == 'ad' and preset != 'maximum':
@@ -291,7 +291,7 @@ fetch_from = hist_start
 try:
     with open(OUT, encoding='utf-8') as f:
         prev = json.load(f).get('daily') or {}
-    if prev.get('days') and prev.get('since') == hist_start.isoformat() and prev.get('results_rule') == 'adset_goal_v2':
+    if prev.get('days') and prev.get('since') == hist_start.isoformat() and prev.get('results_rule') == 'adset_goal_v3':
         cut = max(hist_start, datetime.fromisoformat(prev['until']).date() - timedelta(days=28))
         pdays, pind = prev['days'], prev.get('indicators', [])
         for key in kept:
@@ -315,7 +315,7 @@ try:
                 if time.time() - STARTED > DAILY_BUDGET_SEC:
                     raise MetaError('time budget for the daily history used up')
                 for r in daily_rows(acct, level, a, b):
-                    if (num(r.get('spend')) or 0) > 0 and r.get('date_start'):
+                    if ((num(r.get('spend')) or 0) > 0 or r.get('actions')) and r.get('date_start'):
                         raw[key].append(r)
         print('daily rows so far', acct, {k: len(v) for k, v in raw.items()})
 except MetaError as e:
@@ -330,7 +330,7 @@ d1 = datetime.fromisoformat(all_days[-1]).date() if all_days else d0
 days = [(d0 + timedelta(days=i)).isoformat() for i in range((d1 - d0).days + 1)]
 day_ix = {d: i for i, d in enumerate(days)}
 indicators = []
-daily = {'since': days[0], 'until': days[-1], 'ads_since': ads_since.isoformat(), 'results_rule': 'adset_goal_v2', 'days': days, 'indicators': indicators,
+daily = {'since': days[0], 'until': days[-1], 'ads_since': ads_since.isoformat(), 'results_rule': 'adset_goal_v3', 'days': days, 'indicators': indicators,
          'cols': ['id', 'day', 'spend', 'impressions', 'clicks', 'link_clicks', 'indicator', 'results'],
          'campaigns': [], 'adsets': [], 'ads': []}
 for level, key in LEVELS:

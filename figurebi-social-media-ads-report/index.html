@@ -546,7 +546,7 @@ dash.calc('adsets', {
       'actions:onsite_conversion.profile_visit_view': 'პროფილის ნახვა'
     };
     return [...jikiaSets, ...varketiliSets, ...figurebi2Sets]
-      .filter((s) => s.spend > 0)
+      .filter((s) => s.spend > 0 || s.results > 0)
       .map((s) => ({...s, frequency: s.reach ? Math.round(s.impressions / s.reach * 100) / 100 : null, result_label: labels[s.result_indicator] || s.result_indicator || ''}))
       .sort((a, b) => b.spend - a.spend);
   }
@@ -571,7 +571,7 @@ dash.calc('ads', {
       'actions:onsite_conversion.profile_visit_view': 'პროფილის ნახვა'
     };
     return [...jikiaAds, ...varketiliAds, ...figurebi2Ads]
-      .filter((a) => a.spend > 0)
+      .filter((a) => a.spend > 0 || a.results > 0)
       .map((a) => ({
         ...a,
         frequency: a.reach ? Math.round(a.impressions / a.reach * 100) / 100 : null,
@@ -600,7 +600,7 @@ dash.calc('campaigns', {
       'actions:profile_visit_view': 'პროფილის ნახვა',
       'actions:onsite_conversion.profile_visit_view': 'პროფილის ნახვა'
     };
-    const tag = (rows, project) => rows.filter((r) => r.spend > 0).map((r) => ({
+    const tag = (rows, project) => rows.filter((r) => r.spend > 0 || r.results > 0).map((r) => ({
       ...r,
       project,
       is_msg: r.result_indicator === 'actions:onsite_conversion.messaging_conversation_started_7d',
@@ -610,7 +610,7 @@ dash.calc('campaigns', {
     return [
       ...tag(jikiaAccount, 'jikia'),
       ...tag(varketiliAccount, 'varketili'),
-      ...figurebi2.filter((r) => r.spend > 0).flatMap((r) => tag([r], varketiliName.test(r.name) ? 'varketili' : 'jikia'))
+      ...figurebi2.filter((r) => r.spend > 0 || r.results > 0).flatMap((r) => tag([r], varketiliName.test(r.name) ? 'varketili' : 'jikia'))
     ].sort((a, b) => b.spend - a.spend);
   }
 });
