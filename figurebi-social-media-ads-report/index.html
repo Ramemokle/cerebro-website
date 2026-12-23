@@ -241,9 +241,10 @@ body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg)
       DATA = D;
       const ids = {}; Object.keys(D.thumbs || {}).forEach((k) => { ids[k] = k; });
       window.fgThumbs = {imgs: D.thumbs || {}, map: ids};
+      const want = window.fgDate ? fgDate.range('30') : null;
       const p = D.presets.last_30d || D.presets[Object.keys(D.presets)[0]];
-      params = {since: p.since, until: p.until};
-      compute(); renderAll();
+      if (want && want.since) { window.fgWant = want; dash.setParams(want); }
+      else { params = {since: p.since, until: p.until}; compute(); renderAll(); }
     }).catch((e) => {
       console.error(e);
       document.querySelectorAll('[data-draw="am-rows"]').forEach((t) => { t.innerHTML = '<tr><td colspan="10" class="fg-fail">მონაცემები ვერ ჩაიტვირთა</td></tr>'; });
@@ -384,20 +385,32 @@ body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg)
 </div>
 
 <script>// Period: quick buttons use the exact Meta periods stored in data.json; the calendar sums the daily rows.
+document.addEventListener('change', (e) => { if (e.target && e.target.classList && e.target.classList.contains('fg-date')) window.fgWant = null; }, true);
 window.fgDate = {
-  iso: (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'),
-  today: () => { const t = new Date(); t.setHours(0, 0, 0, 0); return t; },
+  // Ads Manager's periods are counted in the ad accounts' timezone (Asia/Baku, UTC+4, same as Tbilisi)
+  todayIso: () => new Date().toLocaleDateString('en-CA', {timeZone: 'Asia/Baku'}),
+  shift: (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); },
   KEY: {'1': 'yesterday', '7': 'last_7d', '14': 'last_14d', '30': 'last_30d', month: 'this_month', prev: 'last_month', all: 'maximum'},
-  range: (preset) => { const D = dash.meta(); const p = D && D.presets[fgDate.KEY[preset]]; return p ? {since: p.since, until: p.until} : {}; }
+  // exactly the dates Ads Manager uses today: "Last N days" = the N full days before today, today excluded
+  range: (preset) => {
+    const t = fgDate.todayIso(), y = fgDate.shift(t, -1), D = dash.meta();
+    if (preset === '1') return {since: y, until: y};
+    if (['7', '14', '30'].includes(preset)) return {since: fgDate.shift(t, -Number(preset)), until: y};
+    if (preset === 'month') return {since: t.slice(0, 8) + '01', until: t};
+    if (preset === 'prev') { const first = t.slice(0, 8) + '01', last = fgDate.shift(first, -1); return {since: last.slice(0, 8) + '01', until: last}; }
+    if (preset === 'all') { const p = D && D.presets.maximum; return p ? {since: p.since, until: t} : {}; }
+    return {};
+  }
 };
 for (const b of document.querySelectorAll('.fg-preset')) {
-  b.addEventListener('click', () => { const r = fgDate.range(b.dataset.preset); if (r.since) dash.setParams(r); });
+  b.addEventListener('click', () => { const r = fgDate.range(b.dataset.preset); if (r.since) { window.fgWant = r; dash.setParams(r); } });
 }
 dash.onData(() => {
   const p = dash.params(), D = dash.meta();
   for (const b of document.querySelectorAll('.fg-preset')) {
     const r = fgDate.range(b.dataset.preset);
-    b.classList.toggle('fg-active', !!r.since && r.since === p.since && r.until === p.until);
+    const w = window.fgWant || {};
+    b.classList.toggle('fg-active', !!r.since && r.since === w.since && r.until === w.until);
     b.disabled = D ? !r.since : false;
   }
   if (!D) return;
@@ -411,6 +424,10 @@ dash.onData(() => {
     let t = '';
     if (window.fgCustom) t = 'კალენდრით არჩეულ თარიღებზე მოცვა და სიხშირე არ ითვლება (მოცვა დღეების მიხედვით არ იკრიბება).';
     if (window.fgCustom && dl && dl.ads_since && p.since < dl.ads_since) t += ' რეკლამების დონეზე დღიური მონაცემი ჩანს ' + f(dl.ads_since) + '-დან; კამპანიები და ჯგუფები — მთელი პერიოდით.';
+    const w = window.fgWant;
+    // a day is final only if the data was loaded after that day ended (Ads Manager keeps counting the current day)
+    const complete = fgDate.shift(String(D.updated_at).slice(0, 10), -1);
+    if (w && w.until > complete && w.until !== fgDate.todayIso()) t = f(w.until) + '-ის მონაცემები ჯერ სრული არ არის (ბოლო განახლება: ' + (up ? up.textContent : '') + '); ციფრები გასწორდება მომდევნო განახლებისას — საიტი ყოველ 2 საათში ახლდება. ' + t;
     note.textContent = t;
   }
   for (const el of document.querySelectorAll('.fg-date')) { if (dl()) { el.min = D.daily.since; el.max = D.daily.until; } }

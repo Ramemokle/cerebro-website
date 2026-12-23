@@ -172,18 +172,31 @@ def budget(obj):
 
 
 # ---- metadata -------------------------------------------------------------
+def listing(act, edge, params):
+    # The edges skip archived and deleted objects, but their spend still shows in insights
+    # (and Ads Manager still counts their results by goal), so those are fetched too.
+    rows = get(f'{act}/{edge}', params)
+    seen = {r['id'] for r in rows}
+    try:
+        extra = get(f'{act}/{edge}', dict(params, filtering=json.dumps([{'field': 'effective_status', 'operator': 'IN', 'value': ['ARCHIVED', 'DELETED']}])))
+        rows += [r for r in extra if r['id'] not in seen]
+    except MetaError as e:
+        print(f'archived {edge} not listed:', str(e)[:200])
+    return rows
+
+
 meta = {'campaigns': {}, 'adsets': {}, 'ads': {}}
 creative_ids = set()
 thumb_urls = {}
 for acct in ACCOUNTS:
     act = f'act_{acct}'
-    for c in get(f'{act}/campaigns', {'fields': 'id,name,effective_status,objective,daily_budget,lifetime_budget', 'limit': 500}):
+    for c in listing(act, 'campaigns', {'fields': 'id,name,effective_status,objective,daily_budget,lifetime_budget', 'limit': 500}):
         b, bt = budget(c)
         meta['campaigns'][c['id']] = dict(account=acct, name=c.get('name'), status=c.get('effective_status'), objective=c.get('objective'), budget=b, budget_type=bt)
-    for s in get(f'{act}/adsets', {'fields': 'id,name,campaign_id,effective_status,daily_budget,lifetime_budget,optimization_goal', 'limit': 500}):
+    for s in listing(act, 'adsets', {'fields': 'id,name,campaign_id,effective_status,daily_budget,lifetime_budget,optimization_goal', 'limit': 500}):
         b, bt = budget(s)
         meta['adsets'][s['id']] = dict(account=acct, name=s.get('name'), status=s.get('effective_status'), campaign_id=s.get('campaign_id'), budget=b, budget_type=bt, goal=s.get('optimization_goal'))
-    for a in get(f'{act}/ads', {'fields': 'id,name,campaign_id,adset_id,effective_status,creative{id,thumbnail_url}', 'limit': 500}):
+    for a in listing(act, 'ads', {'fields': 'id,name,campaign_id,adset_id,effective_status,creative{id,thumbnail_url}', 'limit': 500}):
         cid = (a.get('creative') or {}).get('id')
         if cid and (a.get('creative') or {}).get('thumbnail_url'):
             thumb_urls[cid] = a['creative']['thumbnail_url']
@@ -278,7 +291,7 @@ fetch_from = hist_start
 try:
     with open(OUT, encoding='utf-8') as f:
         prev = json.load(f).get('daily') or {}
-    if prev.get('days') and prev.get('since') == hist_start.isoformat() and prev.get('results_rule') == 'adset_goal':
+    if prev.get('days') and prev.get('since') == hist_start.isoformat() and prev.get('results_rule') == 'adset_goal_v2':
         cut = max(hist_start, datetime.fromisoformat(prev['until']).date() - timedelta(days=28))
         pdays, pind = prev['days'], prev.get('indicators', [])
         for key in kept:
@@ -317,7 +330,7 @@ d1 = datetime.fromisoformat(all_days[-1]).date() if all_days else d0
 days = [(d0 + timedelta(days=i)).isoformat() for i in range((d1 - d0).days + 1)]
 day_ix = {d: i for i, d in enumerate(days)}
 indicators = []
-daily = {'since': days[0], 'until': days[-1], 'ads_since': ads_since.isoformat(), 'results_rule': 'adset_goal', 'days': days, 'indicators': indicators,
+daily = {'since': days[0], 'until': days[-1], 'ads_since': ads_since.isoformat(), 'results_rule': 'adset_goal_v2', 'days': days, 'indicators': indicators,
          'cols': ['id', 'day', 'spend', 'impressions', 'clicks', 'link_clicks', 'indicator', 'results'],
          'campaigns': [], 'adsets': [], 'ads': []}
 for level, key in LEVELS:
