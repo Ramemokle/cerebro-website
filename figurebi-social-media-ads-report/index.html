@@ -283,19 +283,19 @@ body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg)
 
   <section class="fg-project fg-inbox" id="inbox" hidden>
     <div class="fg-project-head">
-      <h2 class="fg-h2">ინბოქსი და კომენტარები</h2>
+      <h2 class="fg-h2">ინბოქსში შემოსული სმს და კომენტარები</h2>
       <span class="fg-tag">Figurebi-ს გვერდი: Facebook + Instagram, რეკლამა და ორგანული ერთად</span>
     </div>
     <h3 class="fg-totals-h">არჩეულ პერიოდში · <span id="inbox-range">—</span></h3>
     <div class="fg-cards">
-      <div class="fg-card fg-hero"><span class="fg-card-label">ინბოქსი · სულ</span><span class="fg-card-value" id="ib-conv">—</span><span class="fg-card-foot">რამდენმა ადამიანმა მოგვწერა პირველად</span></div>
-      <div class="fg-card"><span class="fg-card-label">ინბოქსი · Messenger</span><span class="fg-card-value" id="ib-fb">—</span><span class="fg-card-foot">ახალი მიმოწერა Facebook-ზე</span></div>
-      <div class="fg-card"><span class="fg-card-label">ინბოქსი · Instagram</span><span class="fg-card-value" id="ib-ig">—</span><span class="fg-card-foot">ახალი მიმოწერა Instagram-ზე</span></div>
+      <div class="fg-card fg-hero"><span class="fg-card-label">ინბოქსში შემოსული სმს · სულ</span><span class="fg-card-value" id="ib-conv">—</span><span class="fg-card-foot">რამდენმა ადამიანმა მოგვწერა პირველად</span></div>
+      <div class="fg-card"><span class="fg-card-label">ინბოქსში შემოსული სმს · Messenger</span><span class="fg-card-value" id="ib-fb">—</span><span class="fg-card-foot">ახალი მიმოწერა Facebook-ზე</span></div>
+      <div class="fg-card"><span class="fg-card-label">ინბოქსში შემოსული სმს · Instagram</span><span class="fg-card-value" id="ib-ig">—</span><span class="fg-card-foot">ახალი მიმოწერა Instagram-ზე</span></div>
       <div class="fg-card fg-hero"><span class="fg-card-label">კომენტარები სულ</span><span class="fg-card-value" id="ib-com">—</span><span class="fg-card-foot">გვერდის საკუთარი პასუხების გარეშე</span></div>
       <div class="fg-card"><span class="fg-card-label">Facebook კომენტარები</span><span class="fg-card-value" id="ib-fbc">—</span><span class="fg-card-foot">პოსტები და რეკლამები</span></div>
       <div class="fg-card"><span class="fg-card-label">Instagram კომენტარები</span><span class="fg-card-value" id="ib-igc">—</span><span class="fg-card-foot">პოსტები, რილსები და რეკლამები</span></div>
     </div>
-    <p class="fg-range-note" id="inbox-note">ეს ციფრები გვერდიდან მოდის და Ads Manager-ის სმს-ებს არ ემთხვევა: აქ ითვლება ყველა ახალი მიმოწერა, რეკლამიდანაც და რეკლამის გარეშეც. WhatsApp ჯერ არ ითვლება.</p>
+    <p class="fg-range-note" id="inbox-note">სმს-ის ორი წყარო გვაქვს: „სმს-ების რაოდენობა" მოდის Ads Manager-იდან (მხოლოდ რეკლამიდან დაწყებული), „ინბოქსში შემოსული სმს" კი Figurebi-ს ინბოქსის ჯამია — რეკლამიდანაც და რეკლამის გარეშეც. WhatsApp ჯერ არ ითვლება.</p>
   </section>
 
   <section class="fg-project" id="jikia">
@@ -422,8 +422,8 @@ dash.onData(() => {
     let c = document.getElementById(k + '-inbox');
     if (!c) {
       c = document.createElement('div'); c.id = k + '-inbox'; c.style.display = 'contents';
-      c.innerHTML = '<div class="fg-card"><span class="fg-card-label">ახალი მიმოწერა · Facebook</span><span class="fg-card-value" data-i="0">—</span><span class="fg-card-foot">რეკლამიდან, Messenger</span></div>'
-        + '<div class="fg-card"><span class="fg-card-label">ახალი მიმოწერა · Instagram</span><span class="fg-card-value" data-i="1">—</span><span class="fg-card-foot">რეკლამიდან, Instagram Direct</span></div>';
+      c.innerHTML = '<div class="fg-card"><span class="fg-card-label">სმს-ების რაოდენობა · Facebook</span><span class="fg-card-value" data-i="0">—</span><span class="fg-card-foot">Ads Manager · Messenger</span></div>'
+        + '<div class="fg-card"><span class="fg-card-label">სმს-ების რაოდენობა · Instagram</span><span class="fg-card-value" data-i="1">—</span><span class="fg-card-foot">Ads Manager · Instagram Direct</span></div>';
       host.appendChild(c);
     }
     c.querySelector('[data-i="0"]').textContent = n(a[o]); c.querySelector('[data-i="1"]').textContent = n(a[o + 1]);
