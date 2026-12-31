@@ -418,6 +418,12 @@ try:
     print('page activity', page['status'], 'days', len(page['days']))
 except Exception as e:                      # e.g. token without page permissions yet
     print('page activity skipped:', str(e)[:300])
+    try:                                    # show which permissions the token has (names only, never the token)
+        perms = get('me/permissions', {})
+        print('token permissions:', sorted(x['permission'] for x in perms if x.get('status') == 'granted'))
+        print('pages visible to token:', [a.get('id') for a in get('me/accounts', {'fields': 'id'})])
+    except Exception as e2:
+        print('permission check failed:', str(e2)[:200])
     try:
         with open(OUT, encoding='utf-8') as f:
             page = json.load(f).get('page')    # keep the last good numbers
