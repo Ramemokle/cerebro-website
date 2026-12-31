@@ -58,8 +58,14 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
     igmedia = state.setdefault('ig_media', {})
     now = datetime.now(timezone.utc)
 
+    deadline = [t0 + BUDGET_SEC]
+
     def out_of_time():
-        return time.time() - t0 > BUDGET_SEC
+        return time.time() > min(deadline[0], t0 + BUDGET_SEC)
+
+    def section(minutes):
+        """Give the next part its own slice of time, so a long backfill can't starve the others."""
+        deadline[0] = time.time() + minutes * 60
 
     page = get(PAGE_ID, {'fields': 'access_token,name'}, single=True)
     ptok = page.get('access_token')
@@ -67,14 +73,32 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
         raise MetaError('no page access token: is the Figurebi page assigned to the system user?')
 
     # ---- new conversations (Messenger + Instagram DMs) -------------------------------
-    for key, platform in (('fb', 'messenger'), ('ig', 'instagram')):
+    def list_convs(platform, cutoff):
+        stop = lambda c: c.get('updated_time', '9')[:10] < cutoff
+        f = 'id,updated_time'
+        if platform == 'messenger':
+            return get(f'{PAGE_ID}/conversations', {'platform': platform, 'fields': f, 'limit': 100}, token=ptok, stop=stop)
+        # Instagram's inbox times out when asked for everything at once: read it folder by folder, in small pages
+        out, errs = {}, []
+        for folder in ('inbox', 'other', 'pending', 'page_done'):
+            for lim in (25, 5):
+                try:
+                    for c in get(f'{PAGE_ID}/conversations', {'platform': platform, 'folder': folder, 'fields': f, 'limit': lim},
+                                 token=ptok, stop=stop):
+                        out[c['id']] = c
+                    break
+                except MetaError as e:
+                    errs.append(f'{folder}/{lim}: {str(e)[:200]}')
+        if not out and errs:
+            raise MetaError(' | '.join(errs)[:900])
+        return list(out.values())
+
+    def conversations(key, platform):
         known = conv.setdefault(key, {})
         since = synced.get('conv_' + key)
         cutoff = (datetime.fromisoformat(since) - timedelta(days=2)).strftime('%Y-%m-%d') if since else START
         try:
-            convs = get(f'{PAGE_ID}/conversations', {'platform': platform, 'fields': 'id,updated_time,message_count',
-                                                       'limit': 100 if key == 'fb' else 10},
-                        token=ptok, stop=lambda c: c.get('updated_time', '9')[:10] < cutoff)
+            convs = list_convs(platform, cutoff)
             todo = [c for c in convs if _h(c['id']) not in known]
             complete = True
             for i in range(0, len(todo), 50):
@@ -99,10 +123,14 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
                 synced['conv_' + key] = now.isoformat()
             status['conv_' + key] = 'ok' if complete else 'partial (continues next run)'
         except MetaError as e:
-            status['conv_' + key] = str(e)[:300]
+            status['conv_' + key] = str(e)[:900]
         print('conversations', key, len(known), status['conv_' + key])
 
+    section(10)
+    conversations('ig', 'instagram')
+
     # ---- Facebook comments: page posts + ad posts ---------------------------------------
+    section(10)
     try:
         since = synced.get('fb_comments')
         cutoff = (datetime.fromisoformat(since) - timedelta(days=2)).strftime('%Y-%m-%d') if since else START
@@ -143,6 +171,7 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
     print('fb posts with comments', sum(1 for v in fbposts.values() if v['d']), status['fb_comments'])
 
     # ---- Instagram comments: posts / reels + ad media -----------------------------------
+    section(10)
     try:
         own = get(IG_ID, {'fields': 'username'}, token=ptok, single=True).get('username')
         media = {m['id']: m.get('comments_count', 0) for m in
@@ -178,6 +207,10 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
     except MetaError as e:
         status['ig_comments'] = str(e)[:300]
     print('ig media with comments', sum(1 for v in igmedia.values() if v['d']), status['ig_comments'])
+
+    # ---- Messenger backfill last: it is the biggest and gets the rest of the time
+    section(BUDGET_SEC / 60)
+    conversations('fb', 'messenger')
 
     # ---- daily totals for the report: day -> [new FB conversations, new IG conversations, FB comments, IG comments]
     per = {}
