@@ -51,6 +51,9 @@ def _day(ts, tz):
 
 def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
     t0 = time.time()
+    ad_rank = dict(ad_story_ids) if isinstance(ad_story_ids, dict) else {i: 2 for i in ad_story_ids}
+    ig_rank = dict(ad_ig_media) if isinstance(ad_ig_media, dict) else {i: 2 for i in ad_ig_media}
+    ad_story_ids, ad_ig_media = list(ad_rank), list(ig_rank)
     status = state.setdefault('status', {})
     conv = state.setdefault('conv', {'fb': {}, 'ig': {}})
     synced = state.setdefault('synced', {})
@@ -144,11 +147,18 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
                 print(edge, 'not listed:', str(e)[:150])     # ad posts still come in through the ads' creatives
         for sid in ad_story_ids:                        # ad posts can also be reached through the ads' creatives
             posts.setdefault(sid, '')
+        # recent first: the last 7 days, then the last 30 days, then the rest of the history
+        d7, d30 = (now - timedelta(days=8)).strftime('%Y-%m-%d'), (now - timedelta(days=31)).strftime('%Y-%m-%d')
+        def rank(pid):
+            upd = posts[pid][:10]
+            r = 0 if upd >= d7 else 1 if upd >= d30 else 2
+            return min(r, ad_rank.get(pid, 2))
         complete = True
-        for pid, upd in posts.items():
+        for pid in sorted(posts, key=rank):
+            upd, r = posts[pid], rank(pid)
             k = _h(pid)
-            if k in fbposts and fbposts[k].get('u') == upd and upd:
-                continue
+            if k in fbposts and ((upd and fbposts[k].get('u') == upd) or (not upd and r == 2)):
+                continue                                # unchanged, or an old ad post already counted
             if out_of_time():
                 complete = False
                 break
@@ -176,7 +186,7 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
         own = get(IG_ID, {'fields': 'username'}, token=ptok, single=True).get('username')
         media = {m['id']: m.get('comments_count', 0) for m in
                  get(f'{IG_ID}/media', {'fields': 'id,comments_count', 'limit': 100}, token=ptok)}
-        extra = [m for m in dict.fromkeys(ad_ig_media) if m not in media]
+        extra = sorted((m for m in dict.fromkeys(ad_ig_media) if m not in media), key=lambda m: ig_rank.get(m, 2))
         for i in range(0, len(extra), 50):              # ad-only media: comment counts 50 at a time
             part = extra[i:i + 50]
             for mid, v in zip(part, batch([f'{m}?fields=comments_count' for m in part], ptok)):

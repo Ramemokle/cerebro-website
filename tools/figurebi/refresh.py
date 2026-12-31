@@ -199,6 +199,7 @@ meta = {'campaigns': {}, 'adsets': {}, 'ads': {}}
 creative_ids = set()
 thumb_urls = {}
 ad_story_ids, ad_ig_media = set(), set()   # posts behind the ads, for the comment counts
+story_of_ad, igmedia_of_ad = {}, {}
 for acct in ACCOUNTS:
     act = f'act_{acct}'
     for c in listing(act, 'campaigns', {'fields': 'id,name,effective_status,objective,daily_budget,lifetime_budget', 'limit': 500}):
@@ -211,8 +212,10 @@ for acct in ACCOUNTS:
         cid = (a.get('creative') or {}).get('id')
         if (a.get('creative') or {}).get('effective_object_story_id'):
             ad_story_ids.add(a['creative']['effective_object_story_id'])
+            story_of_ad[a['id']] = a['creative']['effective_object_story_id']
         if (a.get('creative') or {}).get('effective_instagram_media_id'):
             ad_ig_media.add(a['creative']['effective_instagram_media_id'])
+            igmedia_of_ad[a['id']] = a['creative']['effective_instagram_media_id']
         if cid and (a.get('creative') or {}).get('thumbnail_url'):
             thumb_urls[cid] = a['creative']['thumbnail_url']
         meta['ads'][a['id']] = dict(account=acct, name=a.get('name'), status=a.get('effective_status'), campaign_id=a.get('campaign_id'), adset_id=a.get('adset_id'), creative_id=cid)
@@ -447,7 +450,16 @@ try:
     except (OSError, ValueError):
         pstate = {}
     try:
-        page = page_activity.run(get, MetaError, TBS, pstate, sorted(ad_story_ids), sorted(ad_ig_media))
+        # ads that ran in the last 7 days first, then the last 30 days, then the rest: recent periods fill first
+        def prio(of_ad, ids):
+            pr = {i: 2 for i in ids}
+            for rank, key in ((1, 'last_30d'), (0, 'last_7d')):
+                for r in (presets.get(key) or {}).get('ads', []):
+                    sid = of_ad.get(r.get('id') or r.get('ad_id'))
+                    if sid:
+                        pr[sid] = rank
+            return pr
+        page = page_activity.run(get, MetaError, TBS, pstate, prio(story_of_ad, ad_story_ids), prio(igmedia_of_ad, ad_ig_media))
     finally:                                # keep progress even if the run stops half way
         with open(STATE, 'w', encoding='utf-8') as f:
             json.dump(pstate, f, separators=(',', ':'))
