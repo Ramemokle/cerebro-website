@@ -130,7 +130,7 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
     conversations('ig', 'instagram')
 
     # ---- Facebook comments: page posts + ad posts ---------------------------------------
-    section(10)
+    section(25)
     try:
         since = synced.get('fb_comments')
         cutoff = (datetime.fromisoformat(since) - timedelta(days=2)).strftime('%Y-%m-%d') if since else START
