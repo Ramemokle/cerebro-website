@@ -157,6 +157,7 @@ body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg)
 @media (prefers-reduced-motion:reduce){.fg-brand img{animation:none}}
 @media (max-width:600px){.fg-brand img{height:36px}}
 .fg-range-note{font-size:12.5px;color:var(--color-fg-muted);width:100%}
+.fg-inbox[hidden]{display:none}
 .fg-preset:disabled{opacity:.4;cursor:default}
 .fg-date{color-scheme:light dark}
 .fg-page{max-width:1200px;margin:0 auto}
@@ -280,6 +281,23 @@ body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg)
     <p class="fg-takeaway" id="takeaway">ჯიქიაზე დაიხარჯა <b data-draw="kpi" data-source="kpi" data-field="spend" data-where="key=jikia">—</b> და მიღებულია <b data-draw="kpi" data-source="kpi" data-field="conversations" data-where="key=jikia">—</b> მიმოწერა (<b data-draw="kpi" data-source="kpi" data-field="cost_per_conv" data-where="key=jikia">—</b> თითოზე). ვარკეთილზე დაიხარჯა <b data-draw="kpi" data-source="kpi" data-field="spend" data-where="key=varketili">—</b> და მიღებულია <b data-draw="kpi" data-source="kpi" data-field="conversations" data-where="key=varketili">—</b> მიმოწერა (<b data-draw="kpi" data-source="kpi" data-field="cost_per_conv" data-where="key=varketili">—</b> თითოზე). მიმოწერა უფრო იაფი ჯდება <b data-draw="cheaper" data-source="kpi">—</b>.</p>
   </header>
 
+  <section class="fg-project fg-inbox" id="inbox" hidden>
+    <div class="fg-project-head">
+      <h2 class="fg-h2">ინბოქსი და კომენტარები</h2>
+      <span class="fg-tag">Figurebi-ს გვერდი: Facebook + Instagram, რეკლამა და ორგანული ერთად</span>
+    </div>
+    <h3 class="fg-totals-h">არჩეულ პერიოდში · <span id="inbox-range">—</span></h3>
+    <div class="fg-cards">
+      <div class="fg-card fg-hero"><span class="fg-card-label">ახალი მიმოწერა სულ</span><span class="fg-card-value" id="ib-conv">—</span><span class="fg-card-foot">რამდენმა ადამიანმა მოგვწერა პირველად</span></div>
+      <div class="fg-card"><span class="fg-card-label">Messenger</span><span class="fg-card-value" id="ib-fb">—</span><span class="fg-card-foot">ახალი მიმოწერა Facebook-ზე</span></div>
+      <div class="fg-card"><span class="fg-card-label">Instagram Direct</span><span class="fg-card-value" id="ib-ig">—</span><span class="fg-card-foot">ახალი მიმოწერა Instagram-ზე</span></div>
+      <div class="fg-card fg-hero"><span class="fg-card-label">კომენტარები სულ</span><span class="fg-card-value" id="ib-com">—</span><span class="fg-card-foot">გვერდის საკუთარი პასუხების გარეშე</span></div>
+      <div class="fg-card"><span class="fg-card-label">Facebook კომენტარები</span><span class="fg-card-value" id="ib-fbc">—</span><span class="fg-card-foot">პოსტები და რეკლამები</span></div>
+      <div class="fg-card"><span class="fg-card-label">Instagram კომენტარები</span><span class="fg-card-value" id="ib-igc">—</span><span class="fg-card-foot">პოსტები, რილსები და რეკლამები</span></div>
+    </div>
+    <p class="fg-range-note" id="inbox-note">ეს ციფრები გვერდიდან მოდის და Ads Manager-ის სმს-ებს არ ემთხვევა: აქ ითვლება ყველა ახალი მიმოწერა, რეკლამიდანაც და რეკლამის გარეშეც. WhatsApp ჯერ არ ითვლება.</p>
+  </section>
+
   <section class="fg-project" id="jikia">
     <div class="fg-project-head">
       <h2 class="fg-h2">ჯიქია</h2>
@@ -384,6 +402,23 @@ body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg)
   </details>
 </div>
 
+<script>// Inbox and comments: summed from data.json "page" (day -> [FB conversations, IG conversations, FB comments, IG comments])
+dash.onData(() => {
+  const D = dash.meta(), box = document.getElementById('inbox');
+  if (!D || !D.page || !D.page.days || !Object.keys(D.page.days).length) return;
+  box.hidden = false;
+  const w = window.fgWant || dash.params();
+  const t = [0, 0, 0, 0];
+  for (const [d, v] of Object.entries(D.page.days)) if (d >= w.since && d <= w.until) for (let i = 0; i < 4; i++) t[i] += v[i] || 0;
+  const n = (x) => x.toLocaleString('en-US');
+  const set = (id, v) => { document.getElementById(id).textContent = n(v); };
+  set('ib-conv', t[0] + t[1]); set('ib-fb', t[0]); set('ib-ig', t[1]); set('ib-com', t[2] + t[3]); set('ib-fbc', t[2]); set('ib-igc', t[3]);
+  const f = (s) => { const [y, m, d] = String(s || '').split('-'); return y ? d + '.' + m + '.' + y : '—'; };
+  document.getElementById('inbox-range').textContent = w.since === w.until ? f(w.since) : f(w.since) + ' – ' + f(w.until);
+  const note = document.getElementById('inbox-note');
+  if (!D.page.complete && !note.dataset.p) { note.dataset.p = 1; note.textContent += ' ისტორია ჯერ ბოლომდე არ ჩატვირთულა — ციფრები შეივსება მომდევნო განახლებებზე.'; }
+});
+</script>
 <script>// Period: quick buttons use the exact Meta periods stored in data.json; the calendar sums the daily rows.
 document.addEventListener('change', (e) => { if (e.target && e.target.classList && e.target.classList.contains('fg-date')) window.fgWant = null; }, true);
 window.fgDate = {

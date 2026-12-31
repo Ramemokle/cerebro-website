@@ -58,8 +58,9 @@ def usage_pause(headers):
         time.sleep(20)
 
 
-def get(path, params):
-    params = dict(params, access_token=TOKEN)
+def get(path, params, token=None, single=False, stop=None):
+    """GET with paging and retries. single=True returns the object itself; stop(item) ends paging early."""
+    params = dict(params, access_token=token or TOKEN)
     url = f'{GRAPH}/{path}?' + urllib.parse.urlencode(params)
     out = []
     while url:
@@ -94,7 +95,16 @@ def get(path, params):
                 if attempt >= 4:
                     raise
                 time.sleep(10 * (attempt + 1))
-        out.extend(data.get('data', []))
+        if single:
+            return data
+        items = data.get('data', [])
+        if stop:
+            for it in items:
+                if stop(it):
+                    return out
+                out.append(it)
+        else:
+            out.extend(items)
         url = data.get('paging', {}).get('next')
     return out
 
@@ -188,6 +198,7 @@ def listing(act, edge, params):
 meta = {'campaigns': {}, 'adsets': {}, 'ads': {}}
 creative_ids = set()
 thumb_urls = {}
+ad_story_ids, ad_ig_media = set(), set()   # posts behind the ads, for the comment counts
 for acct in ACCOUNTS:
     act = f'act_{acct}'
     for c in listing(act, 'campaigns', {'fields': 'id,name,effective_status,objective,daily_budget,lifetime_budget', 'limit': 500}):
@@ -196,8 +207,12 @@ for acct in ACCOUNTS:
     for s in listing(act, 'adsets', {'fields': 'id,name,campaign_id,effective_status,daily_budget,lifetime_budget,optimization_goal', 'limit': 500}):
         b, bt = budget(s)
         meta['adsets'][s['id']] = dict(account=acct, name=s.get('name'), status=s.get('effective_status'), campaign_id=s.get('campaign_id'), budget=b, budget_type=bt, goal=s.get('optimization_goal'))
-    for a in listing(act, 'ads', {'fields': 'id,name,campaign_id,adset_id,effective_status,creative{id,thumbnail_url}', 'limit': 500}):
+    for a in listing(act, 'ads', {'fields': 'id,name,campaign_id,adset_id,effective_status,creative{id,thumbnail_url,effective_object_story_id,effective_instagram_media_id}', 'limit': 500}):
         cid = (a.get('creative') or {}).get('id')
+        if (a.get('creative') or {}).get('effective_object_story_id'):
+            ad_story_ids.add(a['creative']['effective_object_story_id'])
+        if (a.get('creative') or {}).get('effective_instagram_media_id'):
+            ad_ig_media.add(a['creative']['effective_instagram_media_id'])
         if cid and (a.get('creative') or {}).get('thumbnail_url'):
             thumb_urls[cid] = a['creative']['thumbnail_url']
         meta['ads'][a['id']] = dict(account=acct, name=a.get('name'), status=a.get('effective_status'), campaign_id=a.get('campaign_id'), adset_id=a.get('adset_id'), creative_id=cid)
@@ -385,8 +400,32 @@ for cid in sorted(creative_ids):
             print('thumbnail download failed:', cid, e)
 print('thumbnails wanted', len(creative_ids), 'with url', sum(1 for c in creative_ids if c in thumb_urls), 'saved', len(thumbs))
 
+# ---- inbox conversations and comments for the Figurebi page (never blocks the ads data) ----
+STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page_state.json')
+page = None
+try:
+    import page_activity
+    try:
+        with open(STATE, encoding='utf-8') as f:
+            pstate = json.load(f)
+    except (OSError, ValueError):
+        pstate = {}
+    try:
+        page = page_activity.run(get, MetaError, TBS, pstate, sorted(ad_story_ids), sorted(ad_ig_media))
+    finally:                                # keep progress even if the run stops half way
+        with open(STATE, 'w', encoding='utf-8') as f:
+            json.dump(pstate, f, separators=(',', ':'))
+    print('page activity', page['status'], 'days', len(page['days']))
+except Exception as e:                      # e.g. token without page permissions yet
+    print('page activity skipped:', str(e)[:300])
+    try:
+        with open(OUT, encoding='utf-8') as f:
+            page = json.load(f).get('page')    # keep the last good numbers
+    except (OSError, ValueError):
+        page = None
+
 out = dict(version=2, updated_at=datetime.now(TBS).isoformat(timespec='minutes'),
-           presets=presets, daily=daily, meta=meta, thumbs=thumbs)
+           presets=presets, daily=daily, meta=meta, thumbs=thumbs, page=page)
 with open(OUT, 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
 print('thumbs', len(thumbs), 'bytes', os.path.getsize(OUT))
