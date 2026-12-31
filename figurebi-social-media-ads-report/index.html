@@ -423,10 +423,18 @@ dash.onData(() => {
     if (!c) {
       c = document.createElement('div'); c.id = k + '-inbox'; c.style.display = 'contents';
       c.innerHTML = '<div class="fg-card"><span class="fg-card-label">სმს-ების რაოდენობა კამპანიებიდან · Facebook</span><span class="fg-card-value" data-i="0">—</span><span class="fg-card-foot">Ads Manager · Messenger</span></div>'
-        + '<div class="fg-card"><span class="fg-card-label">სმს-ების რაოდენობა კამპანიებიდან · Instagram</span><span class="fg-card-value" data-i="1">—</span><span class="fg-card-foot">Ads Manager · Instagram Direct</span></div>';
+        + '<div class="fg-card"><span class="fg-card-label">სმს-ების რაოდენობა კამპანიებიდან · Instagram</span><span class="fg-card-value" data-i="1">—</span><span class="fg-card-foot">Ads Manager · Instagram Direct</span></div>'
+        + '<div class="fg-card"><span class="fg-card-label">კომენტარები სულ · გვერდი</span><span class="fg-card-value" data-i="2">—</span><span class="fg-card-foot" data-i="3">—</span></div>'
+        + '<div class="fg-card"><span class="fg-card-label">კომენტარები რეკლამიდან</span><span class="fg-card-value" data-i="4">—</span><span class="fg-card-foot" data-i="5">—</span></div>';
       host.appendChild(c);
     }
     c.querySelector('[data-i="0"]').textContent = n(a[o]); c.querySelector('[data-i="1"]').textContent = n(a[o + 1]);
+    const ac = [0, 0];
+    for (const [d, v] of Object.entries(D.page.ad_comments || {})) if (d >= w.since && d <= w.until) { ac[0] += v[o] || 0; ac[1] += v[o + 1] || 0; }
+    c.querySelector('[data-i="2"]').textContent = hasInbox ? n(t[2] + t[3]) : '—';
+    c.querySelector('[data-i="3"]').textContent = hasInbox ? 'Facebook ' + n(t[2]) + ' · Instagram ' + n(t[3]) + ' (ორივე პროექტის ჯამი)' : '—';
+    c.querySelector('[data-i="4"]').textContent = D.page.ad_comments ? n(ac[0] + ac[1]) : '—';
+    c.querySelector('[data-i="5"]').textContent = 'Facebook ' + n(ac[0]) + ' · Instagram ' + n(ac[1]);
   }
   set('ib-conv', t[0] + t[1]); set('ib-fb', t[0]); set('ib-ig', t[1]); set('ib-com', t[2] + t[3]); set('ib-fbc', t[2]); set('ib-igc', t[3]);
   const f = (s) => { const [y, m, d] = String(s || '').split('-'); return y ? d + '.' + m + '.' + y : '—'; };

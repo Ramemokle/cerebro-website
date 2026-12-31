@@ -459,7 +459,14 @@ try:
                     if sid:
                         pr[sid] = rank
             return pr
-        page = page_activity.run(get, MetaError, TBS, pstate, prio(story_of_ad, ad_story_ids), prio(igmedia_of_ad, ad_ig_media))
+        # which project each ad post belongs to (0 Jikia, 1 Varketili), for the per-project ad comments
+        proj_of_post = {}
+        for aid, am in meta['ads'].items():
+            pr = project_of(am.get('account'), meta['campaigns'].get(am.get('campaign_id'), {}).get('name'))
+            for of in (story_of_ad, igmedia_of_ad):
+                if aid in of:
+                    proj_of_post[of[aid]] = pr
+        page = page_activity.run(get, MetaError, TBS, pstate, prio(story_of_ad, ad_story_ids), prio(igmedia_of_ad, ad_ig_media), proj_of_post)
     finally:                                # keep progress even if the run stops half way
         with open(STATE, 'w', encoding='utf-8') as f:
             json.dump(pstate, f, separators=(',', ':'))

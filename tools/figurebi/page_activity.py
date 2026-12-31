@@ -49,11 +49,12 @@ def _day(ts, tz):
     return t.astimezone(tz).date().isoformat()
 
 
-def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
+def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=(), proj_of_post=None):
     t0 = time.time()
     ad_rank = dict(ad_story_ids) if isinstance(ad_story_ids, dict) else {i: 2 for i in ad_story_ids}
     ig_rank = dict(ad_ig_media) if isinstance(ad_ig_media, dict) else {i: 2 for i in ad_ig_media}
     ad_story_ids, ad_ig_media = list(ad_rank), list(ig_rank)
+    proj = {_h(k): v for k, v in (proj_of_post or {}).items()}   # hashed post id -> 0 Jikia / 1 Varketili
     status = state.setdefault('status', {})
     conv = state.setdefault('conv', {'fb': {}, 'ig': {}})
     synced = state.setdefault('synced', {})
@@ -237,6 +238,14 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
     for v in igmedia.values():
         for d, n in v['d'].items():
             add(d, 3, n)
-    return {'cols': ['fb_new_conversations', 'ig_new_conversations', 'fb_comments', 'ig_comments'],
+    # comments on each project's ad posts: day -> [Jikia FB, Jikia IG, Varketili FB, Varketili IG]
+    ad_com = {}
+    for col, store in ((0, fbposts), (1, igmedia)):
+        for k, v in store.items():
+            if k in proj:
+                for d, n in v['d'].items():
+                    if d >= START:
+                        ad_com.setdefault(d, [0, 0, 0, 0])[proj[k] * 2 + col] += n
+    return {'ad_comments': dict(sorted(ad_com.items())), 'cols': ['fb_new_conversations', 'ig_new_conversations', 'fb_comments', 'ig_comments'],
             'days': dict(sorted(per.items())), 'status': dict(status),
             'complete': all(v == 'ok' for v in status.values())}
