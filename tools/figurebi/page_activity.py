@@ -8,13 +8,36 @@ Progress is kept in page_state.json (ids are stored only as short hashes) so eve
 what changed: new conversations, and posts / Instagram media that got new comments.
 WhatsApp is not included (it needs the WhatsApp Business API).
 """
-import hashlib, time
+import hashlib, json, time, urllib.parse, urllib.request
 from datetime import datetime, timezone, timedelta
 
 PAGE_ID = '126731223864010'        # Figurebi • ფიგურები
 IG_ID = '17841462396117066'        # @figurebi_development
 START = '2024-02-16'               # same start as the ads history
 BUDGET_SEC = 50 * 60               # per run; a first full load continues on the next runs
+GRAPH = 'https://graph.facebook.com/v25.0'
+
+
+def batch(urls, token):
+    """Up to 50 GETs in one Graph batch call; returns parsed bodies (None for failed items)."""
+    body = urllib.parse.urlencode({'access_token': token, 'include_headers': 'false',
+                                   'batch': json.dumps([{'method': 'GET', 'relative_url': u} for u in urls])}).encode()
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(GRAPH + '/', data=body, timeout=180) as r:
+                res = json.load(r)
+            break
+        except Exception as e:
+            if attempt == 4:
+                raise
+            time.sleep(30 * (attempt + 1))
+    out = []
+    for it in res:
+        try:
+            out.append(json.loads(it['body']) if it and it.get('code') == 200 else None)
+        except (TypeError, ValueError, KeyError):
+            out.append(None)
+    return out
 
 
 def _h(x):
@@ -49,20 +72,29 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
         since = synced.get('conv_' + key)
         cutoff = (datetime.fromisoformat(since) - timedelta(days=2)).strftime('%Y-%m-%d') if since else START
         try:
-            convs = get(f'{PAGE_ID}/conversations', {'platform': platform, 'fields': 'id,updated_time', 'limit': 100},
+            convs = get(f'{PAGE_ID}/conversations', {'platform': platform, 'fields': 'id,updated_time,message_count',
+                                                       'limit': 100 if key == 'fb' else 10},
                         token=ptok, stop=lambda c: c.get('updated_time', '9')[:10] < cutoff)
+            todo = [c for c in convs if _h(c['id']) not in known]
             complete = True
-            for c in convs:
-                k = _h(c['id'])
-                if k in known:
-                    continue
+            for i in range(0, len(todo), 50):
                 if out_of_time():
                     complete = False
                     break
-                msgs = get(f"{c['id']}/messages", {'fields': 'created_time', 'limit': 100}, token=ptok)
-                first = min((m['created_time'] for m in msgs if m.get('created_time')), default=c.get('updated_time'))
-                if first:
-                    known[k] = _day(first, tz)
+                part = todo[i:i + 50]
+                res = batch([f"{c['id']}/messages?fields=created_time&limit=100" for c in part], ptok)
+                for c, r in zip(part, res):
+                    if r is None:
+                        continue
+                    msgs = r.get('data', [])
+                    if r.get('paging', {}).get('next'):       # long conversation: page back to its first message
+                        try:
+                            msgs += get(f"{c['id']}/messages", {'fields': 'created_time', 'limit': 100}, token=ptok)
+                        except MetaError:
+                            pass
+                    first = min((m['created_time'] for m in msgs if m.get('created_time')), default=c.get('updated_time'))
+                    if first:
+                        known[_h(c['id'])] = _day(first, tz)
             if complete:
                 synced['conv_' + key] = now.isoformat()
             status['conv_' + key] = 'ok' if complete else 'partial (continues next run)'
@@ -76,9 +108,12 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
         cutoff = (datetime.fromisoformat(since) - timedelta(days=2)).strftime('%Y-%m-%d') if since else START
         posts = {}
         for edge in ('posts', 'ads_posts'):
-            for p in get(f'{PAGE_ID}/{edge}', {'fields': 'id,updated_time', 'limit': 100}, token=ptok,
-                         stop=lambda p: p.get('updated_time', '9')[:10] < cutoff):
-                posts[p['id']] = p.get('updated_time', '')
+            try:
+                for p in get(f'{PAGE_ID}/{edge}', {'fields': 'id,updated_time', 'limit': 100}, token=ptok,
+                             stop=lambda p: p.get('updated_time', '9')[:10] < cutoff):
+                    posts[p['id']] = p.get('updated_time', '')
+            except MetaError as e:
+                print(edge, 'not listed:', str(e)[:150])     # ad posts still come in through the ads' creatives
         for sid in ad_story_ids:                        # ad posts can also be reached through the ads' creatives
             posts.setdefault(sid, '')
         complete = True
@@ -114,8 +149,8 @@ def run(get, MetaError, tz, state, ad_story_ids=(), ad_ig_media=()):
                  get(f'{IG_ID}/media', {'fields': 'id,comments_count', 'limit': 100}, token=ptok)}
         extra = [m for m in dict.fromkeys(ad_ig_media) if m not in media]
         for i in range(0, len(extra), 50):              # ad-only media: comment counts 50 at a time
-            res = get('', {'ids': ','.join(extra[i:i + 50]), 'fields': 'comments_count'}, token=ptok, single=True)
-            for mid, v in res.items():
+            part = extra[i:i + 50]
+            for mid, v in zip(part, batch([f'{m}?fields=comments_count' for m in part], ptok)):
                 if isinstance(v, dict):
                     media[mid] = v.get('comments_count', 0)
         complete = True

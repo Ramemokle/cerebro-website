@@ -400,6 +400,42 @@ for cid in sorted(creative_ids):
             print('thumbnail download failed:', cid, e)
 print('thumbnails wanted', len(creative_ids), 'with url', sum(1 for c in creative_ids if c in thumb_urls), 'saved', len(thumbs))
 
+# ---- conversations started from ads, per project and platform, per day ----
+# All three ad accounts advertise from the same Figurebi page, so the inbox itself can't tell projects apart.
+# Ads Manager's "messaging conversations started" split by platform says how many came from each project's ads.
+VARK_NAME = re.compile(r'varketil|ვარკეთილ|kupradze|kakheti', re.I)
+def project_of(acct, name):
+    if acct == '993041865330796':
+        return 0                                   # Jikia
+    if acct == '378424101570754':
+        return 1                                   # Varketili
+    return 1 if VARK_NAME.search(name or '') else 0
+ads_conv = {}
+try:
+    try:
+        with open(OUT, encoding='utf-8') as f:
+            ads_conv = (json.load(f).get('page') or {}).get('ads_conv') or {}
+    except (OSError, ValueError):
+        ads_conv = {}
+    conv_from = (today - timedelta(days=28)) if ads_conv else hist_start
+    ads_conv = {d: v for d, v in ads_conv.items() if d < conv_from.isoformat()}
+    for acct in ACCOUNTS:
+        for a, b in months(conv_from, today):
+            for r in get(f'act_{acct}/insights', {'level': 'campaign', 'time_increment': 1, 'breakdowns': 'publisher_platform',
+                                                  'time_range': json.dumps({'since': a.isoformat(), 'until': b.isoformat()}),
+                                                  'fields': 'campaign_id,campaign_name,actions', 'limit': 500}):
+                n = sum(num(x.get('value')) or 0 for x in r.get('actions') or []
+                        if x.get('action_type') == 'onsite_conversion.messaging_conversation_started_7d')
+                if not n:
+                    continue
+                ig = r.get('publisher_platform') == 'instagram'
+                i = project_of(acct, r.get('campaign_name')) * 2 + (1 if ig else 0)
+                ads_conv.setdefault(r['date_start'], [0, 0, 0, 0])[i] += int(n)
+    ads_conv = dict(sorted(ads_conv.items()))
+    print('ad conversations days', len(ads_conv))
+except Exception as e:
+    print('ad conversations by platform skipped:', str(e)[:300])
+
 # ---- inbox conversations and comments for the Figurebi page (never blocks the ads data) ----
 STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'page_state.json')
 page = None
@@ -429,6 +465,8 @@ except Exception as e:                      # e.g. token without page permission
             page = json.load(f).get('page')    # keep the last good numbers
     except (OSError, ValueError):
         page = None
+if page is not None or ads_conv:
+    page = dict(page or {}, ads_conv=ads_conv, ads_conv_cols=['jikia_fb', 'jikia_ig', 'varketili_fb', 'varketili_ig'])
 
 out = dict(version=2, updated_at=datetime.now(TBS).isoformat(timespec='minutes'),
            presets=presets, daily=daily, meta=meta, thumbs=thumbs, page=page)

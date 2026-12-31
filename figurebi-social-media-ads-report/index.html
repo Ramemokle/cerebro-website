@@ -291,6 +291,8 @@ body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg)
       <div class="fg-card fg-hero"><span class="fg-card-label">ახალი მიმოწერა სულ</span><span class="fg-card-value" id="ib-conv">—</span><span class="fg-card-foot">რამდენმა ადამიანმა მოგვწერა პირველად</span></div>
       <div class="fg-card"><span class="fg-card-label">Messenger</span><span class="fg-card-value" id="ib-fb">—</span><span class="fg-card-foot">ახალი მიმოწერა Facebook-ზე</span></div>
       <div class="fg-card"><span class="fg-card-label">Instagram Direct</span><span class="fg-card-value" id="ib-ig">—</span><span class="fg-card-foot">ახალი მიმოწერა Instagram-ზე</span></div>
+      <div class="fg-card"><span class="fg-card-label">რეკლამის გარეშე · Messenger</span><span class="fg-card-value" id="ib-fb-org">—</span><span class="fg-card-foot">ახალი მიმოწერა − რეკლამიდან დაწყებული</span></div>
+      <div class="fg-card"><span class="fg-card-label">რეკლამის გარეშე · Instagram</span><span class="fg-card-value" id="ib-ig-org">—</span><span class="fg-card-foot">ახალი მიმოწერა − რეკლამიდან დაწყებული</span></div>
       <div class="fg-card fg-hero"><span class="fg-card-label">კომენტარები სულ</span><span class="fg-card-value" id="ib-com">—</span><span class="fg-card-foot">გვერდის საკუთარი პასუხების გარეშე</span></div>
       <div class="fg-card"><span class="fg-card-label">Facebook კომენტარები</span><span class="fg-card-value" id="ib-fbc">—</span><span class="fg-card-foot">პოსტები და რეკლამები</span></div>
       <div class="fg-card"><span class="fg-card-label">Instagram კომენტარები</span><span class="fg-card-value" id="ib-igc">—</span><span class="fg-card-foot">პოსტები, რილსები და რეკლამები</span></div>
@@ -405,13 +407,30 @@ body{margin:0;padding:24px 16px;background:var(--color-bg);color:var(--color-fg)
 <script>// Inbox and comments: summed from data.json "page" (day -> [FB conversations, IG conversations, FB comments, IG comments])
 dash.onData(() => {
   const D = dash.meta(), box = document.getElementById('inbox');
-  if (!D || !D.page || !D.page.days || !Object.keys(D.page.days).length) return;
-  box.hidden = false;
+  if (!D || !D.page) return;
+  const hasInbox = !!(D.page.days && Object.keys(D.page.days).length);
+  box.hidden = !hasInbox;
+  D.page.days = D.page.days || {};
   const w = window.fgWant || dash.params();
   const t = [0, 0, 0, 0];
   for (const [d, v] of Object.entries(D.page.days)) if (d >= w.since && d <= w.until) for (let i = 0; i < 4; i++) t[i] += v[i] || 0;
   const n = (x) => x.toLocaleString('en-US');
   const set = (id, v) => { document.getElementById(id).textContent = n(v); };
+  // conversations started from each project's ads (Ads Manager), by platform: [jikia fb, jikia ig, varketili fb, varketili ig]
+  const a = [0, 0, 0, 0];
+  for (const [d, v] of Object.entries(D.page.ads_conv || {})) if (d >= w.since && d <= w.until) for (let i = 0; i < 4; i++) a[i] += v[i] || 0;
+  set('ib-fb-org', Math.max(0, t[0] - a[0] - a[2])); set('ib-ig-org', Math.max(0, t[1] - a[1] - a[3]));
+  for (const [k, o] of [['jikia', 0], ['varketili', 2]]) {
+    const host = document.getElementById(k + '-cards'); if (!host) continue;
+    let c = document.getElementById(k + '-inbox');
+    if (!c) {
+      c = document.createElement('div'); c.id = k + '-inbox'; c.style.display = 'contents';
+      c.innerHTML = '<div class="fg-card"><span class="fg-card-label">ახალი მიმოწერა · Facebook</span><span class="fg-card-value" data-i="0">—</span><span class="fg-card-foot">რეკლამიდან, Messenger</span></div>'
+        + '<div class="fg-card"><span class="fg-card-label">ახალი მიმოწერა · Instagram</span><span class="fg-card-value" data-i="1">—</span><span class="fg-card-foot">რეკლამიდან, Instagram Direct</span></div>';
+      host.appendChild(c);
+    }
+    c.querySelector('[data-i="0"]').textContent = n(a[o]); c.querySelector('[data-i="1"]').textContent = n(a[o + 1]);
+  }
   set('ib-conv', t[0] + t[1]); set('ib-fb', t[0]); set('ib-ig', t[1]); set('ib-com', t[2] + t[3]); set('ib-fbc', t[2]); set('ib-igc', t[3]);
   const f = (s) => { const [y, m, d] = String(s || '').split('-'); return y ? d + '.' + m + '.' + y : '—'; };
   document.getElementById('inbox-range').textContent = w.since === w.until ? f(w.since) : f(w.since) + ' – ' + f(w.until);
